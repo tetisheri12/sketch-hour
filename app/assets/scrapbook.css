@@ -1,5 +1,5 @@
 /* Sketch Hour home page, artist's sketchbook direction (preview at /new/scrapbook/).
-   One long page of drawing paper. Rifat's drawings and notes sit straight on the paper; collage is glued in on
+   One long page of drawing paper. Sketch Hour's own drawings and notes sit straight on the paper; collage is glued in on
    top: a kraft card, a taped photo on a torn piece of Van Gogh, a page torn from a practice log, a film strip and
    two Monet cut-outs. Caveat for headings and notes, Open Sans for reading, Courier Prime for small captions. */
 
@@ -31,7 +31,7 @@ a:focus-visible,button:focus-visible{outline:3px solid #6b7fb3;outline-offset:3p
 .pen{color:var(--pen)}
 .cap{font:400 .78rem/1.4 var(--type);letter-spacing:.02em;color:var(--ink-soft)}
 
-/* Rifat's drawings: black lines on transparent, painted through a mask */
+/* Sketch Hour drawings: black lines on transparent, painted through a mask */
 .drw{position:relative;display:block;color:var(--ink);pointer-events:none}
 .drw::before{content:"";position:absolute;inset:0;background:currentColor;-webkit-mask:var(--src) center/contain no-repeat;mask:var(--src) center/contain no-repeat}
 .drw.stretch::before{-webkit-mask-size:100% 100%;mask-size:100% 100%}
