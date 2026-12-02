@@ -67,7 +67,7 @@ a:focus-visible,button:focus-visible{outline:3px solid #6b7fb3;outline-offset:3p
 .logo{font:700 2.2rem/.9 var(--hand);text-decoration:none}
 .logo span{display:block;padding-left:.55em}
 .nav{display:flex;gap:clamp(16px,3vw,40px);font:700 1.45rem/1 var(--hand)}
-.nav a{text-decoration:none}.nav a:hover{text-decoration:underline}
+.nav a{text-decoration:none}@media (hover:hover) and (pointer:fine){.nav a:hover{text-decoration:underline}}
 .top .link{font-size:1.3rem}
 @media (max-width:759.98px){.nav{display:none}}
 
@@ -189,7 +189,7 @@ a:focus-visible,button:focus-visible{outline:3px solid #6b7fb3;outline-offset:3p
 .foot-col{display:grid;gap:2px}
 .foot-col b{font:400 .75rem/1.6 var(--type);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:4px}
 .foot-col a{font:700 1.3rem/1.25 var(--hand);text-decoration:none}
-.foot-col a:hover{text-decoration:underline}
+@media (hover:hover) and (pointer:fine){.foot-col a:hover{text-decoration:underline}}
 .foot-photo{position:relative;display:grid;gap:10px;justify-items:start}
 .foot-photo .torn-paint{width:min(100%,260px);aspect-ratio:16/10;transform:rotate(-3deg)}
 .foot-photo p{margin-left:30px;font-size:1.4rem;transform:rotate(-2deg)}

@@ -74,9 +74,9 @@ a.hand{text-decoration:underline;text-decoration-thickness:1px;text-underline-of
 /* Buttons: quiet and squared-off. Ink fill for the main action, a hairline border for the rest. */
 .sk .btn{min-height:44px;padding:10px 16px;gap:8px;border:1px solid color-mix(in srgb,var(--text-strong) 16%,transparent);border-radius:8px;background:transparent;color:var(--text-strong);font-family:var(--font-body);font-size:.875rem;font-weight:500;line-height:1.25;transition:border-color .15s,opacity .15s}
 .sk .btn.big{min-height:44px;padding:10px 18px;font-size:.9375rem}
-.sk .btn:hover{border-color:color-mix(in srgb,var(--text-strong) 45%,transparent);background:transparent}
+@media (hover:hover) and (pointer:fine){.sk .btn:hover{border-color:color-mix(in srgb,var(--text-strong) 45%,transparent);background:transparent}}
 .sk .btn.primary{background:var(--text-strong);border-color:var(--text-strong);color:var(--paper)}
-.sk .btn.primary:hover{opacity:.82;background:var(--text-strong);border-color:var(--text-strong);color:var(--paper)}
+@media (hover:hover) and (pointer:fine){.sk .btn.primary:hover{opacity:.82;background:var(--text-strong);border-color:var(--text-strong);color:var(--paper)}}
 .sk .btn svg{width:16px;height:16px;flex:none}
 .sk-sec{padding-block:var(--sec-y)}
 .sk-sec h2{max-width:22ch;text-wrap:balance}
@@ -166,7 +166,7 @@ a.hand{text-decoration:underline;text-decoration-thickness:1px;text-underline-of
 .snap:nth-child(2){margin-top:26px}
 .snap:nth-child(4){margin-top:18px}
 .polaroid{position:relative;margin:0;padding:8px 8px 0;background:var(--print);box-shadow:var(--polaroid-shadow);transform:rotate(var(--tilt,0deg));transition:transform .3s cubic-bezier(.4,0,.2,1)}
-.polaroid:hover{transform:rotate(0deg) scale(1.04);z-index:3}
+@media (hover:hover) and (pointer:fine){.polaroid:hover{transform:rotate(0deg) scale(1.04);z-index:3}}
 .snap:nth-child(1) .polaroid{--tilt:-3deg;--tape-c:var(--tape-sage)}
 .snap:nth-child(2) .polaroid{--tilt:2deg;--tape-c:var(--tape-blush)}
 .snap:nth-child(3) .polaroid{--tilt:-1.5deg;--tape-c:var(--tape-indigo)}
@@ -219,7 +219,7 @@ a.hand{text-decoration:underline;text-decoration-thickness:1px;text-underline-of
 /* ---------- changes from the Figma home page (26 Nov) ---------- */
 /* hero: salmon outline on the second button, salmon star, a lighter underline */
 .sk .btn:not(.primary){border-color:var(--brick)}
-.sk .btn:not(.primary):hover{border-color:color-mix(in srgb,var(--brick) 70%,var(--ink))}
+@media (hover:hover) and (pointer:fine){.sk .btn:not(.primary):hover{border-color:color-mix(in srgb,var(--brick) 70%,var(--ink))}}
 .mk-star{color:var(--brick)}
 .mk-under2{opacity:.55}
 /* the session print sits centred, with its three notes in a row underneath, arrows pointing up at it */
@@ -267,7 +267,7 @@ a.hand{text-decoration:underline;text-decoration-thickness:1px;text-underline-of
 .cmp-range{position:absolute;inset:0;z-index:2;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
 .cmp:has(.cmp-range:focus-visible){outline:2px solid var(--pen);outline-offset:3px}
 .scrub figcaption{display:flex;justify-content:space-between;gap:8px;padding-inline:8px}
-.polaroid.scrub:hover{transform:rotate(calc(var(--tilt,0deg) / 2))}
+@media (hover:hover) and (pointer:fine){.polaroid.scrub:hover{transform:rotate(calc(var(--tilt,0deg) / 2))}}
 /* perspective guides over the road */
 .guides{pointer-events:none}
 .guides path{fill:none;vector-effect:non-scaling-stroke;stroke-linecap:round}

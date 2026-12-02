@@ -6,7 +6,13 @@
 @media (max-width:900px){.st-body{grid-template-columns:minmax(0,1fr)}}
 
 .st-stage{position:relative;height:min(74vh,780px);min-height:360px;background:var(--stage);border-radius:var(--r-lg);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:var(--shadow-card)}
-@media (max-width:900px){.st-stage{height:62vh;min-height:300px}}
+@media (max-width:900px){
+  .st-body{gap:var(--s4)}
+  .st-stage{position:sticky;top:calc(env(safe-area-inset-top,0px) + 72px);z-index:5;height:min(42vh,380px);min-height:220px}
+}
+@media (max-width:760px){
+  .st-stage{top:calc(env(safe-area-inset-top,0px) + 108px);height:min(36vh,320px);min-height:200px}
+}
 .st-stage.over{outline:2px dashed var(--stage-accent);outline-offset:-8px}
 .st-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .st-empty{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:var(--s3);padding:var(--s5);text-align:center;color:var(--stage-ink)}
@@ -72,3 +78,42 @@
 .st-hueinfo .chip[aria-pressed="true"]{background:var(--stage-accent);color:var(--stage-on-accent);border-color:var(--stage-accent)}
 .st-sw{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:6px;box-shadow:0 0 0 1px rgba(255,255,255,.35)}
 .st-hueinfo .muted{color:var(--stage-2)}
+
+/* Studio Analyze mode: Composition, Palette + Color Wheel, Texture & Procreate Brush */
+.st-an-tabs{width:100%!important;display:grid;grid-template-columns:repeat(3,1fr)}
+.st-an-tabs button{padding:0 6px!important;justify-content:center}
+.st-an-tabs button[aria-selected="true"]{background:var(--surface);color:var(--text-strong);box-shadow:var(--shadow-card)}
+#stAnalyzeBox .st-sec + .st-sec{border-top:0;padding-top:0}
+.st-an-head{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);flex-wrap:wrap}
+.st-an-head h2{margin:0;font-size:var(--size-5)}
+.st-badge{display:inline-flex;align-items:center;padding:2px 10px;border-radius:var(--r-pill);background:color-mix(in srgb,var(--primary) 16%,transparent);color:var(--primary);font-size:var(--size-tiny);font-weight:700}
+.st-meta-line{font-size:var(--size-tiny);color:var(--text-weak);display:flex;flex-wrap:wrap;gap:6px 12px}
+.st-mini-seg button{height:26px;padding:0 10px;font-size:var(--size-tiny)}
+
+.st-swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:6px}
+.st-swatch{display:grid;gap:4px;padding:5px;border:1px solid var(--border);border-radius:var(--r);background:var(--bg);cursor:pointer;text-align:left;transition:border-color .15s}
+@media (hover:hover) and (pointer:fine){.st-swatch:hover{border-color:var(--border-hover)}}
+.st-swatch.sel{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary)}
+.st-swatch i{display:block;width:100%;height:30px;border-radius:6px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.st-swatch b{font-size:11px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--text-strong);line-height:1.2}
+.st-swatch span{font-size:10px;color:var(--text-weak);line-height:1.15}
+
+.st-pwheel-wrap{display:grid;grid-template-columns:136px minmax(0,1fr);gap:var(--s3);align-items:center}
+@media (max-width:420px){.st-pwheel-wrap{grid-template-columns:1fr;justify-items:center;text-align:center}}
+.st-pwheel-svg{width:136px;height:136px;display:block;color:var(--text-strong)}
+.st-pdot{cursor:pointer}
+.st-pdot:focus{outline:none}
+.st-pwheel-info{display:grid;gap:4px;min-width:0}
+.st-pwheel-info b{font-size:var(--size-small);color:var(--text-strong)}
+
+.st-stroke-box{background:var(--bg);border:1px solid var(--border);border-radius:var(--r);padding:6px;display:grid;place-items:center}
+.st-stroke-box canvas{width:100%;height:auto;max-height:76px;display:block}
+.st-brush-assets{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2)}
+.st-asset-tile{margin:0;display:grid;gap:4px;text-align:center}
+.st-asset-tile canvas{width:100%;aspect-ratio:1/1;border-radius:var(--r);border:1px solid var(--border);display:block;background:#000}
+.st-asset-tile figcaption{font-size:11px;color:var(--text-weak)}
+.st-recipe-det{font-size:var(--size-small);color:var(--text)}
+.st-recipe-det summary{cursor:pointer;font-weight:600;color:var(--text-strong);user-select:none}
+.st-recipe{margin:var(--s2) 0 0;display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:var(--size-tiny)}
+.st-recipe dt{color:var(--text-weak)}
+.st-recipe dd{margin:0;font-weight:600;color:var(--text-strong);text-align:right}

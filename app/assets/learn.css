@@ -28,7 +28,7 @@
 @media (max-width:760px){.ln-term{grid-template-columns:minmax(0,1fr)}.ln-term-units{grid-template-columns:minmax(0,1fr)}}
 
 .ln-u{display:grid;gap:2px;text-align:left;padding:var(--s2) var(--s3);border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text);cursor:pointer;min-width:0}
-.ln-u:hover{border-color:var(--border-hover)}
+@media (hover:hover) and (pointer:fine){.ln-u:hover{border-color:var(--border-hover)}}
 .ln-u small{font-size:var(--size-tiny);color:var(--text-weak);letter-spacing:.04em}
 .ln-u b{font-family:var(--font-head);font-weight:700;color:var(--text-strong);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ln-u.done{background:var(--primary-soft)}
@@ -43,7 +43,7 @@
 .ln-track .meta{font-size:var(--size-small);color:var(--text-weak);font-variant-numeric:tabular-nums}
 .ln-levels{list-style:none;padding:0;margin:0;display:grid;gap:var(--s1)}
 .ln-levels button{display:grid;grid-template-columns:1.6em minmax(0,1fr) auto;gap:var(--s2);align-items:center;width:100%;padding:var(--s2);border:0;border-radius:var(--r);background:none;color:var(--text);text-align:left;cursor:pointer;font-size:var(--size-small)}
-.ln-levels button:hover{background:var(--sunk)}
+@media (hover:hover) and (pointer:fine){.ln-levels button:hover{background:var(--sunk)}}
 .ln-levels .n{font-weight:600;color:var(--text-weak);font-variant-numeric:tabular-nums}
 .ln-state{font-size:var(--size-tiny);color:var(--text-weak);font-variant-numeric:tabular-nums}
 .ln-state.done{color:var(--success);font-weight:600}

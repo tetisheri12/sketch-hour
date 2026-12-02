@@ -20,6 +20,12 @@
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sketch Hour">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#fbf8f2">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#141519">
 <script src="/assets/theme.js"></script>
 <link rel="stylesheet" href="/assets/styles.css">
 <link rel="stylesheet" href="/assets/studio.css">
@@ -70,12 +76,10 @@
       <span>Sketch Hour</span>
     </a>
     <nav class="tabs" aria-label="Sections">
-      <a class="tab" href="#practice" data-view="practice">Practice</a>
-      <a class="tab" href="#learn" data-view="learn">Learn</a>
-      <a class="tab" href="#library" data-view="library">Library</a>
-      <a class="tab" href="#timer" data-view="timer">Timer</a>
-      <a class="tab" href="#sources" data-view="sources">Sources</a>
-      <a class="tab" href="#studio" data-view="studio">Studio</a>
+      <a class="tab" href="#practice" data-group="practice" data-view="practice">Practice</a>
+      <a class="tab" href="#library" data-group="references" data-view="library">References</a>
+      <a class="tab" href="#studio" data-group="studio" data-view="studio">Studio</a>
+      <a class="tab" href="#learn" data-group="learn" data-view="learn">Learn</a>
     </nav>
     <div class="top-act"><button class="theme-tg" type="button" data-theme-toggle aria-label="Switch between light and dark mode"><svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><div class="status" id="status" data-kind="busy" role="status"><i></i><span id="statusText">Connecting…</span></div></div>
   </div>
@@ -84,6 +88,16 @@
 <main>
   <!-- PRACTICE -->
   <section id="v-practice" class="view" aria-label="Practice">
+    <div class="sec-bar">
+      <div>
+        <h1 class="sec-title">Practice</h1>
+        <p class="sec-sub">Start a timed drawing session with reference boards, or use a standalone timer.</p>
+      </div>
+      <div class="seg sec-seg" role="tablist" aria-label="Practice mode">
+        <a class="seg-link" href="#practice" role="tab" aria-selected="true">Timed references</a>
+        <a class="seg-link" href="#timer" role="tab" aria-selected="false">Timer only</a>
+      </div>
+    </div>
     <div class="bench">
       <div class="card setup">
         <div class="setup-head">
@@ -141,13 +155,30 @@
       </div>
 
       <aside class="card log" aria-label="Practice log">
-        <h2>Practice log</h2>
+        <div class="log-head">
+          <h2>Practice log</h2>
+          <div class="seg log-seg" id="logRangeSeg" role="group" aria-label="Log range">
+            <button type="button" data-r="90">90d</button>
+            <button type="button" data-r="365">Year</button>
+            <button type="button" data-r="7">7d</button>
+          </div>
+        </div>
         <div class="kpis">
           <div class="kpi"><b id="kWeek">0</b><span class="lbl">Min this week</span></div>
           <div class="kpi"><b id="kStreak">0</b><span class="lbl">Day streak</span></div>
           <div class="kpi"><b id="kPoses">0</b><span class="lbl">Poses this week</span></div>
         </div>
-        <div class="week" id="weekBars" role="img" aria-label="Minutes drawn over the last seven days"></div>
+        <div class="hm-wrap" id="heatWrap">
+          <div class="hm-scroll" id="heatScroll">
+            <div class="hm-months" id="heatMonths" aria-hidden="true"></div>
+            <div class="hm-grid" id="heatGrid" role="img" aria-label="Drawing activity calendar heatmap"></div>
+          </div>
+          <div class="hm-foot">
+            <span class="hm-summary" id="heatSummary"></span>
+            <span class="hm-legend" aria-hidden="true">Less <i class="hm-c l0"></i><i class="hm-c l1"></i><i class="hm-c l2"></i><i class="hm-c l3"></i><i class="hm-c l4"></i> More</span>
+          </div>
+        </div>
+        <div class="week" id="weekBars" role="img" aria-label="Minutes drawn over the last seven days" hidden></div>
         <div class="field">
           <div class="lbl">Recent</div>
           <ol class="recent" id="recent"></ol>
@@ -189,11 +220,22 @@
   </section>
 
   <!-- LIBRARY -->
-  <section id="v-library" class="view" aria-label="Library" hidden>
+  <section id="v-library" class="view" aria-label="References: my boards" hidden>
+    <div class="sec-bar">
+      <div>
+        <h1 class="sec-title">References</h1>
+        <p class="sec-sub">Browse and organize your boards, or import new references from Pinterest, FilmGrab, and Street View.</p>
+      </div>
+      <div class="seg sec-seg" role="tablist" aria-label="References view">
+        <a class="seg-link" href="#library" role="tab" aria-selected="true">My boards</a>
+        <a class="seg-link" href="#sources" role="tab" aria-selected="false">Import &amp; web sources</a>
+      </div>
+    </div>
     <div class="lib-head">
       <div class="chips" id="boardTabs" role="group" aria-label="Boards"></div>
       <div class="lib-actions">
         <button type="button" class="btn" id="libPractice"><svg class="i"><use href="#i-play"/></svg>Practice this board</button>
+        <a class="btn" href="#sources"><svg class="i"><use href="#i-plus"/></svg>Import from web</a>
         <label class="btn primary" for="fileIn" id="libAdd"><svg class="i"><use href="#i-upload"/></svg>Add photos</label>
         <input type="file" id="fileIn" multiple accept="image/*,video/mp4,video/webm" hidden>
       </div>
@@ -204,13 +246,23 @@
       <button type="button" class="btn" id="boardFormCancel">Cancel</button>
     </form>
     <div class="board-tools" id="boardTools"></div>
-    <div class="drop" id="drop"><b>Drop images, GIFs or clips here</b> or paste with Ctrl+V / ⌘V. Pinterest pins: right-click the image → Copy image.</div>
+    <div class="drop" id="drop"><b>Drop images, GIFs or clips here</b><span class="kb-only"> or paste with Ctrl+V / ⌘V. Pinterest pins: right-click the image → Copy image.</span><span class="touch-only"> or tap Add photos to pick from Photos or Files. You can also drag them in from another app.</span></div>
     <div class="note-bar" id="sampleNote" hidden></div>
     <div class="grid" id="grid"></div>
   </section>
 
   <!-- TIMER -->
-  <section id="v-timer" class="view" aria-label="Timer" hidden>
+  <section id="v-timer" class="view" aria-label="Practice: timer only" hidden>
+    <div class="sec-bar">
+      <div>
+        <h1 class="sec-title">Practice</h1>
+        <p class="sec-sub">Standalone countdown timer for sketchbook work, life drawing, or off-screen references.</p>
+      </div>
+      <div class="seg sec-seg" role="tablist" aria-label="Practice mode">
+        <a class="seg-link" href="#practice" role="tab" aria-selected="false">Timed references</a>
+        <a class="seg-link" href="#timer" role="tab" aria-selected="true">Timer only</a>
+      </div>
+    </div>
     <div class="timer">
       <div class="t-face">
         <div class="lbl" id="tLabel">Ready</div>
@@ -239,16 +291,26 @@
           </label>
           <label class="tg"><input type="checkbox" id="tSound"> Chime</label>
         </div>
-        <p class="muted">Space starts and pauses. Finished timers count toward your practice log.</p>
+        <p class="muted"><span class="kb-only">Space starts and pauses. </span>Finished timers count toward your practice log.</p>
       </div>
     </div>
   </section>
 
   <!-- SOURCES -->
-  <section id="v-sources" class="view" aria-label="Sources" hidden>
+  <section id="v-sources" class="view" aria-label="References: import and web sources" hidden>
+    <div class="sec-bar">
+      <div>
+        <h1 class="sec-title">References</h1>
+        <p class="sec-sub">Import boards and stills from Pinterest, FilmGrab, or Street View straight into your boards.</p>
+      </div>
+      <div class="seg sec-seg" role="tablist" aria-label="References view">
+        <a class="seg-link" href="#library" role="tab" aria-selected="false">My boards</a>
+        <a class="seg-link" href="#sources" role="tab" aria-selected="true">Import &amp; web sources</a>
+      </div>
+    </div>
     <div class="src-grid">
       <article class="card src" aria-labelledby="pinH">
-        <header><span class="src-tag">Pinterest</span><h2 id="pinH">Pinterest boards</h2></header>
+        <div class="src-head"><span class="src-tag">Pinterest</span><h2 id="pinH">Pinterest boards</h2></div>
         <div class="pin-add" id="pinAddBox" hidden>
           <h3>Add your board <span class="beta">Beta</span></h3>
           <form class="pin-form" id="pinBoardForm" novalidate>
@@ -274,7 +336,7 @@
             <label class="f"><span>Into board</span><select id="pinBoard"></select></label>
             <label class="f"><span>Pin link (optional)</span><input type="url" id="pinLink" placeholder="pinterest.com/pin/…"></label>
           </div>
-          <textarea class="paste" id="pinPaste" rows="3" placeholder="Click here, then paste (Ctrl+V / ⌘V)" aria-label="Paste a pin image here"></textarea>
+          <textarea class="paste" id="pinPaste" rows="3" placeholder="Tap or click here, then paste" aria-label="Paste a pin image here"></textarea>
         </div>
         <div class="sub">
           <h3>Search Pinterest</h3>
@@ -283,7 +345,7 @@
       </article>
 
       <article class="card src" aria-labelledby="filmH">
-        <header><span class="src-tag">FilmGrab</span><h2 id="filmH">Film stills</h2></header>
+        <div class="src-head"><span class="src-tag">FilmGrab</span><h2 id="filmH">Film stills</h2></div>
         <div class="row">
           <a class="btn primary" href="https://film-grab.com/?redirect_to=random" target="_blank" rel="noopener"><svg class="i"><use href="#i-dice"/></svg>Random film</a>
           <a class="btn" href="https://film-grab.com/movies-a-z/" target="_blank" rel="noopener">Films A–Z</a>
@@ -325,10 +387,10 @@
       </article>
 
       <article class="card src" aria-labelledby="placeH">
-        <header><span class="src-tag">MapCrunch</span><h2 id="placeH">Street View</h2></header>
+        <div class="src-head"><span class="src-tag">MapCrunch</span><h2 id="placeH">Street View</h2></div>
         <ol class="steps">
           <li>Open a random view. Turn on <b>Urban</b> for streets and buildings, <b>Stealth</b> to hide the map and address.</li>
-          <li>Screenshot it: <b>Win+Shift+S</b> or <b>⌘⇧4</b>.</li>
+          <li>Screenshot it: <span class="kb-only"><b>Win+Shift+S</b> or <b>⌘⇧4</b></span><span class="touch-only">press the top button and volume up together on iPad</span>.</li>
           <li>Paste below to keep it in Places, or start a timed study.</li>
         </ol>
         <div class="row">
@@ -351,8 +413,15 @@
   </section>
   <!-- STUDIO -->
   <section id="v-studio" class="view" aria-label="Studio" hidden>
+    <div class="sec-bar">
+      <div>
+        <h1 class="sec-title">Studio</h1>
+        <p class="sec-sub">Study one reference in depth: frame a composition, check values and colors, or lay your drawing over it to compare.</p>
+      </div>
+    </div>
     <div class="st-head">
       <div class="seg" id="stModeSeg" role="group" aria-label="Studio tool">
+        <button type="button" data-mode="analyze">Analyze</button>
         <button type="button" data-mode="compose">Compose</button>
         <button type="button" data-mode="compare">Compare</button>
       </div>
@@ -367,7 +436,7 @@
         <canvas id="stCanvas" aria-label="Studio canvas"></canvas>
         <div class="st-empty" id="stEmpty">
           <h2>Start with a reference</h2>
-          <p>Upload or paste an image, drop it here, or open any reference in the Library and press the Compose or Compare button.</p>
+          <p>Upload or paste an image, drop it here, or open any reference in References and press the Compose or Compare button.</p>
           <div class="st-row">
             <label class="btn primary" for="stRefFile"><svg class="i"><use href="#i-upload"/></svg>Upload reference</label>
             <button type="button" class="btn" id="stSample">Try a sample</button>
@@ -404,7 +473,86 @@
       </div>
 
       <aside class="card st-panel" aria-label="Studio controls">
-        <p class="st-small" id="stNoRef">Compose a reference with composition guides and a free frame, fix it, and draw it. Then lay a photo of your drawing over the reference to check it.</p>
+        <p class="st-small" id="stNoRef">Upload a reference to see its composition, pull a color palette onto the painter’s wheel, and sample its texture. Compose and Compare are one tap away.</p>
+
+        <div class="st-box" id="stAnalyzeBox" hidden>
+          <div class="seg st-an-tabs" id="stAnSubSeg" role="tablist" aria-label="Analysis tool">
+            <button type="button" role="tab" data-sub="comp" aria-selected="true">Composition</button>
+            <button type="button" role="tab" data-sub="pal" aria-selected="false">Palette</button>
+            <button type="button" role="tab" data-sub="brush" aria-selected="false">Texture</button>
+          </div>
+          <div class="st-sec" id="stAnComp">
+            <div class="st-an-head">
+              <h2>Composition</h2>
+              <span class="st-badge" id="stCompBadge"></span>
+            </div>
+            <p class="st-small" id="stCompNote"></p>
+            <div class="st-meta-line" id="stCompMeta"></div>
+            <div class="chips" id="stCompRunners"></div>
+            <div class="st-row">
+              <label class="tg"><input type="checkbox" id="stCompGuideTg" checked> Guide overlay</label>
+              <label class="tg"><input type="checkbox" id="stCompFocalTg" checked> Focal point</label>
+            </div>
+          </div>
+
+          <div class="st-sec" id="stAnPal" hidden>
+            <div class="st-an-head">
+              <h2>Palette &amp; Wheel</h2>
+              <div class="seg st-mini-seg" id="stPalCountSeg" role="group" aria-label="Number of swatches">
+                <button type="button" data-n="5">5</button>
+                <button type="button" data-n="8">8</button>
+                <button type="button" data-n="12">12</button>
+              </div>
+            </div>
+            <div class="st-swatches" id="stPalSwatches"></div>
+            <div class="st-pwheel-wrap">
+              <div id="stPalWheel"></div>
+              <div class="st-pwheel-info">
+                <b id="stPalHarmony"></b>
+                <p class="st-small" id="stPalHarmonyNote"></p>
+                <p class="st-small" id="stPalTemp"></p>
+                <button type="button" class="linkish" id="stPalClear" hidden>Show all colors on canvas</button>
+              </div>
+            </div>
+            <div class="st-row">
+              <button type="button" class="btn primary sm" id="stDlSwatches"><svg class="i"><use href="#i-download"/></svg>Procreate .swatches</button>
+              <button type="button" class="btn sm" id="stDlPalPng">Palette PNG</button>
+              <button type="button" class="btn sm" id="stCopyHex">Copy HEX</button>
+            </div>
+          </div>
+
+          <div class="st-sec" id="stAnBrush" hidden>
+            <div class="st-an-head">
+              <h2>Texture sample</h2>
+              <span class="st-badge" id="stTexBadge"></span>
+            </div>
+            <p class="st-small" id="stTexNote"></p>
+            <div class="st-row">
+              <label class="tg"><input type="checkbox" id="stTexPatchTg" checked> Texture patch</label>
+              <div class="seg st-mini-seg" id="stPatchSizeSeg" role="group" aria-label="Texture patch size">
+                <button type="button" data-s="0.15">S</button>
+                <button type="button" data-s="0.25">M</button>
+                <button type="button" data-s="0.38">L</button>
+              </div>
+            </div>
+            <p class="st-small">Drag the dashed square onto paper tooth or brushwork. This works best on scans or photos of real drawings and paintings; a photo of a scene has no brush texture to find.</p>
+            <div class="st-stroke-box" id="stStrokeBox"></div>
+            <div class="st-brush-assets">
+              <figure class="st-asset-tile"><div id="stShapeThumb"></div><figcaption>Shape (512px)</figcaption></figure>
+              <figure class="st-asset-tile"><div id="stGrainThumb"></div><figcaption>Tileable Grain</figcaption></figure>
+            </div>
+            <div class="st-small" id="stBuiltinBrushes"></div>
+            <details class="st-recipe-det">
+              <summary>Starting settings for Procreate</summary>
+              <dl class="st-recipe" id="stBrushRecipe"></dl>
+            </details>
+            <div class="st-row">
+              <button type="button" class="btn primary sm" id="stDlBrushPack"><svg class="i"><use href="#i-download"/></svg>Brush kit (.zip)</button>
+              <button type="button" class="btn sm" id="stDlShape">Shape PNG</button>
+              <button type="button" class="btn sm" id="stDlGrain">Grain PNG</button>
+            </div>
+          </div>
+        </div>
 
         <div class="st-box" id="stComposeBox" hidden>
           <div class="st-sec">
@@ -476,7 +624,7 @@
               <label class="btn primary" for="stSketchFile"><svg class="i"><use href="#i-upload"/></svg><span id="stSketchBtnLabel">Upload a photo</span></label>
               <input type="file" id="stSketchFile" accept="image/*" hidden>
             </div>
-            <p class="st-small">Photograph your drawing straight on in even light, or paste a scan with Ctrl+V / ⌘V.</p>
+            <p class="st-small">Photograph your drawing straight on in even light, <span class="kb-only">or paste a scan with Ctrl+V / ⌘V</span><span class="touch-only">or pick a scan from Files</span>.</p>
           </div>
           <div class="st-box" id="stCmpTools" hidden>
             <div class="st-sec">
@@ -527,9 +675,11 @@
 <!-- SESSION PLAYER -->
 <div id="player" class="player" hidden role="dialog" aria-modal="true" aria-label="Gesture session">
   <div class="pl-frame" id="plFrame">
-    <img id="plImg" alt="">
-    <video id="plVid" muted loop playsinline hidden></video>
-    <div class="g3" id="plGrid" hidden><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+    <div class="pl-pan" id="plPan">
+      <img id="plImg" alt="">
+      <video id="plVid" muted loop playsinline hidden></video>
+      <div class="g3" id="plGrid" hidden><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+    </div>
   </div>
   <div class="pl-break" id="plBreak" hidden>
     <div class="lbl">Break</div>
@@ -542,6 +692,7 @@
       <span class="pl-count" id="plCount">Pose 1 of 10</span>
       <span class="pill" id="plDur">1m</span>
       <span class="pill on" id="plPaused" hidden>Paused</span>
+      <button type="button" class="pill on pl-zoom-btn" id="plZoomReset" hidden>1.0× · Reset</button>
       <span class="pl-note" id="plNote"></span>
     </div>
     <button type="button" class="ib txt" id="plEndBtn"><svg class="i"><use href="#i-stop"/></svg>End</button>
@@ -560,7 +711,7 @@
       <button type="button" class="ib" id="plHide" aria-label="Hide this photo from its board (H)" title="Hide this photo from its board (H)" hidden><svg class="i"><use href="#i-hide"/></svg></button>
       <button type="button" class="ib" id="plSound" aria-label="Sound cues (S)" aria-pressed="true"><svg class="i"><use href="#i-sound"/></svg></button>
       <button type="button" class="ib" id="plFs" aria-label="Fullscreen"><svg class="i"><use href="#i-expand"/></svg></button>
-      <div class="pl-keys">Space pause · ←/→ skip<br>G gray · F mirror · T grid · H hide</div>
+      <div class="pl-keys kb-only">Space pause · ←/→ skip<br>G gray · F mirror · T grid · H hide</div><div class="pl-keys touch-only">Swipe to skip · pinch to zoom<br>Tap to show or hide controls</div>
     </div>
   </div>
   <div class="pl-bar"><i id="plBar"></i></div>
@@ -582,7 +733,7 @@
 <div id="viewer" class="viewer" hidden role="dialog" aria-modal="true" aria-label="Reference viewer">
   <div class="vw-stage" id="vwStage">
     <div class="vw-pan" id="vwPan">
-      <img id="vwImg" alt="" draggable="false">
+      <img id="vwImg" alt="">
       <video id="vwVid" muted loop playsinline hidden></video>
       <canvas id="vwCanvas" hidden></canvas>
       <div class="g3" id="vwGrid" hidden><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
@@ -646,6 +797,7 @@
   </div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="/assets/studio-analyze.js"></script>
 <script src="/assets/app.js"></script>
 </body>
 </html>

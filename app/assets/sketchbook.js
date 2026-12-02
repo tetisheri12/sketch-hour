@@ -30,17 +30,19 @@
       fig.style.setProperty('--x', v + '%');
       if (fig.querySelector('.vp')) fig.classList.toggle('vp-on', v < 48.1);
     }
-    range.addEventListener('input', function () { set(+range.value); });
+    var pinned = false;
+    range.addEventListener('input', function () { pinned = true; set(+range.value); });
+    range.addEventListener('pointerdown', function () { pinned = true; });
     box.addEventListener('pointermove', function (e) {
-      if (e.pointerType !== 'mouse') return;
+      if (e.pointerType !== 'mouse' || pinned) return;
       var r = box.getBoundingClientRect();
       set((e.clientX - r.left) / r.width * 100);
     });
     var start = +range.value;
     set(start);
-    // when the mouse leaves, ease back to where it started
+    // when the mouse leaves, ease back to where it started unless the user explicitly dragged/keyed it
     box.addEventListener('pointerleave', function (e) {
-      if (e.pointerType !== 'mouse') return;
+      if (e.pointerType !== 'mouse' || pinned) return;
       if (!reduce) { fig.classList.add('nudging'); setTimeout(function () { fig.classList.remove('nudging'); }, 750); }
       set(start);
     });

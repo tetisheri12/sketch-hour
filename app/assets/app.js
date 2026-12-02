@@ -623,6 +623,7 @@ function logEntry(e) {
   if (S.meta.log.length > 400) S.meta.log = S.meta.log.slice(-400);
   persistMeta(); renderLog();
 }
+let logRange = Number(LS.get('sketchhour.logRange', 90)) || 90;
 function renderLog() {
   const log = S.meta.log;
   const today = new Date(); today.setHours(0, 0, 0, 0);
@@ -631,19 +632,69 @@ function renderLog() {
   const weekStart = days[0].getTime();
   $('#kWeek').textContent = String(Math.round(mins.reduce((a, b) => a + b, 0)));
   $('#kPoses').textContent = String(log.filter(e => e.at >= weekStart).reduce((s, e) => s + (e.poses || 0), 0));
-  const set = new Set(log.map(e => dayKey(e.at)));
+  const byDay = new Map();
+  for (const e of log) {
+    const k = dayKey(e.at);
+    const cur = byDay.get(k) || { secs: 0, poses: 0, sessions: 0 };
+    cur.secs += (e.secs || 0); cur.poses += (e.poses || 0); cur.sessions++;
+    byDay.set(k, cur);
+  }
   let streak = 0; const d = new Date();
-  if (!set.has(dayKey(d))) d.setDate(d.getDate() - 1);
-  while (set.has(dayKey(d))) { streak++; d.setDate(d.getDate() - 1); }
+  if (!byDay.has(dayKey(d))) d.setDate(d.getDate() - 1);
+  while (byDay.has(dayKey(d))) { streak++; d.setDate(d.getDate() - 1); }
   $('#kStreak').textContent = String(streak);
-  const top = Math.max(30, Math.ceil(Math.max(...mins) / 15) * 15);
-  $('#weekBars').replaceChildren(...days.map((dd, i) => {
-    const m = mins[i];
-    return h('div', { class: 'wk' + (i === 6 ? ' today' : ''), title: `${Math.round(m)} min` },
-      h('span', { class: 'v' }, m >= 1 ? String(Math.round(m)) : ''),
-      h('div', { class: 'col' }, h('div', { class: 'bar', style: `height:${m > 0 ? Math.max(2, m / top * 100) : 0}%` })),
-      h('span', { class: 'd' }, dd.toLocaleDateString(undefined, { weekday: 'narrow' })));
-  }));
+
+  $$('#logRangeSeg button').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.r) === logRange)));
+  const isHeat = logRange !== 7;
+  $('#heatWrap').hidden = !isHeat;
+  $('#weekBars').hidden = isHeat;
+
+  if (isHeat) {
+    const totalDays = logRange;
+    const start = new Date(today); start.setDate(start.getDate() - (totalDays - 1));
+    // Align grid start to Sunday so rows are Sun..Sat
+    const gridStart = new Date(start); gridStart.setDate(gridStart.getDate() - gridStart.getDay());
+    const gridEnd = new Date(today); gridEnd.setDate(gridEnd.getDate() + (6 - gridEnd.getDay()));
+    const todayKey = dayKey(today);
+    const cells = [], monthLabels = [];
+    let col = 0, lastMonth = -1, lastLabelCol = -3, rangeSecs = 0, activeDays = 0;
+    for (let cur = new Date(gridStart); cur <= gridEnd; cur.setDate(cur.getDate() + 1)) {
+      const dow = cur.getDay();
+      if (dow === 0) {
+        const m = cur.getMonth();
+        const showLbl = m !== lastMonth && (col - lastLabelCol) >= 2;
+        monthLabels.push(showLbl ? cur.toLocaleDateString(undefined, { month: 'short' }) : '');
+        if (m !== lastMonth) { lastMonth = m; if (showLbl) lastLabelCol = col; }
+        col++;
+      }
+      const out = cur < start || cur > today;
+      const k = dayKey(cur);
+      const info = !out ? byDay.get(k) : null;
+      const m = info ? info.secs / 60 : 0;
+      if (info && info.secs > 0) { rangeSecs += info.secs; activeDays++; }
+      const lvl = m <= 0 ? 0 : m < 10 ? 1 : m < 25 ? 2 : m < 45 ? 3 : 4;
+      const dateStr = cur.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+      const title = out ? '' : info ? `${dateStr} · ${Math.round(m)} min${info.poses ? ` · ${info.poses} poses` : ''}` : `${dateStr} · No practice`;
+      cells.push(h('span', { class: `hm-c l${lvl}${out ? ' out' : ''}${k === todayKey ? ' today' : ''}`, title }));
+    }
+    const hmMonths = $('#heatMonths');
+    hmMonths.style.gridTemplateColumns = `repeat(${col}, 12px)`;
+    hmMonths.replaceChildren(...monthLabels.map(txt => h('span', null, txt)));
+    $('#heatGrid').replaceChildren(...cells);
+    const hrs = Math.floor(rangeSecs / 3600), remM = Math.round((rangeSecs % 3600) / 60);
+    const durTxt = hrs > 0 ? `${hrs}h ${remM}m` : `${remM} min`;
+    $('#heatSummary').textContent = activeDays ? `${activeDays} ${activeDays === 1 ? 'day' : 'days'} · ${durTxt}` : `Last ${totalDays === 365 ? 'year' : '90 days'}`;
+    requestAnimationFrame(() => { const sc = $('#heatScroll'); if (sc) sc.scrollLeft = sc.scrollWidth; });
+  } else {
+    const top = Math.max(30, Math.ceil(Math.max(...mins) / 15) * 15);
+    $('#weekBars').replaceChildren(...days.map((dd, i) => {
+      const m = mins[i];
+      return h('div', { class: 'wk' + (i === 6 ? ' today' : ''), title: `${Math.round(m)} min` },
+        h('span', { class: 'v' }, m >= 1 ? String(Math.round(m)) : ''),
+        h('div', { class: 'col' }, h('div', { class: 'bar', style: `height:${m > 0 ? Math.max(2, m / top * 100) : 0}%` })),
+        h('span', { class: 'd' }, dd.toLocaleDateString(undefined, { weekday: 'narrow' })));
+    }));
+  }
   const rec = log.slice(-6).reverse();
   $('#recent').replaceChildren(...rec.map(e => h('li', null,
     h('span', { class: 'w' }, e.label || (e.kind === 'timer' ? 'Timer' : 'Session')),
@@ -851,7 +902,83 @@ function showEntry() {
   }
   applyPlayerLooks(); drawPlayerClock();
 }
+const PLZ = { z: 1, x: 0, y: 0 };
+function plApplyZoom() {
+  const pan = $('#plPan'), btn = $('#plZoomReset');
+  if (!pan) return;
+  if (PLZ.z <= 1.01) { PLZ.z = 1; PLZ.x = 0; PLZ.y = 0; }
+  pan.style.transform = PLZ.z > 1 ? `translate(${PLZ.x.toFixed(1)}px, ${PLZ.y.toFixed(1)}px) scale(${PLZ.z.toFixed(3)})` : '';
+  if (btn) {
+    btn.hidden = PLZ.z <= 1.01;
+    if (!btn.hidden) btn.textContent = `${PLZ.z.toFixed(1)}× · Reset`;
+  }
+}
+function plResetZoom() { PLZ.z = 1; PLZ.x = 0; PLZ.y = 0; plApplyZoom(); }
+function plBindZoom() {
+  const fr = $('#plFrame'); if (!fr) return;
+  const ptrs = new Map();
+  let pinch = null, drag = null, lastTap = 0;
+  $('#plZoomReset').addEventListener('click', () => { plResetZoom(); poke(); });
+  fr.addEventListener('wheel', e => {
+    if (!P.active || !$('#plEnd').hidden) return;
+    e.preventDefault(); poke();
+    const f = Math.exp(-e.deltaY * 0.002);
+    const nz = Math.max(1, Math.min(5, PLZ.z * f));
+    if (nz <= 1.02) { plResetZoom(); return; }
+    const r = fr.getBoundingClientRect();
+    const cx = e.clientX - (r.left + r.width / 2), cy = e.clientY - (r.top + r.height / 2);
+    const k = nz / PLZ.z;
+    PLZ.x = cx - (cx - PLZ.x) * k;
+    PLZ.y = cy - (cy - PLZ.y) * k;
+    PLZ.z = nz;
+    plApplyZoom();
+  }, { passive: false });
+  fr.addEventListener('dblclick', () => { if (!P.active) return; poke(); if (PLZ.z > 1.05) plResetZoom(); else { PLZ.z = 2; PLZ.x = 0; PLZ.y = 0; plApplyZoom(); } });
+  fr.addEventListener('pointerdown', e => {
+    if (!P.active || !$('#plEnd').hidden) return;
+    poke();
+    try { fr.setPointerCapture(e.pointerId); } catch {}
+    ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (ptrs.size === 2) {
+      const [a, b] = [...ptrs.values()];
+      pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 };
+      drag = null;
+    } else if (PLZ.z > 1.02) {
+      drag = { x: e.clientX, y: e.clientY };
+    } else if (e.pointerType !== 'mouse') {
+      const now = Date.now();
+      if (now - lastTap < 300) { PLZ.z = 2; PLZ.x = 0; PLZ.y = 0; plApplyZoom(); lastTap = 0; }
+      else lastTap = now;
+    }
+  });
+  fr.addEventListener('pointermove', e => {
+    if (!ptrs.has(e.pointerId)) return;
+    const p = { x: e.clientX, y: e.clientY };
+    ptrs.set(e.pointerId, p);
+    if (pinch && ptrs.size === 2) {
+      const [a, b] = [...ptrs.values()];
+      const d = Math.hypot(a.x - b.x, a.y - b.y), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+      const nz = Math.max(1, Math.min(5, PLZ.z * (d / Math.max(1, pinch.d))));
+      const r = fr.getBoundingClientRect();
+      const cx = mx - (r.left + r.width / 2), cy = my - (r.top + r.height / 2);
+      const k = nz / PLZ.z;
+      PLZ.x = cx - (cx - PLZ.x) * k + (mx - pinch.mx);
+      PLZ.y = cy - (cy - PLZ.y) * k + (my - pinch.my);
+      PLZ.z = nz;
+      pinch = { d, mx, my };
+      plApplyZoom();
+    } else if (drag && PLZ.z > 1.02) {
+      PLZ.x += p.x - drag.x; PLZ.y += p.y - drag.y;
+      drag = p;
+      plApplyZoom();
+    }
+  });
+  const end = e => { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = null; if (ptrs.size === 0) drag = null; };
+  fr.addEventListener('pointerup', end);
+  fr.addEventListener('pointercancel', end);
+}
 function setStageMedia(ref) {
+  plResetZoom();
   const img = $('#plImg'), vid = $('#plVid'), src = srcOf(ref);
   if (ref.kind === 'video') {
     img.hidden = true; img.removeAttribute('src');
@@ -968,10 +1095,27 @@ function finishSession(completed) {
   $('#plEndKicker').textContent = learnDone ? P.label + ' · exercise done' : P.label;
   $('#plEndTitle').textContent = completed ? 'Session complete' : 'Session ended';
   $('#plStats').replaceChildren(
-    h('div', null, h('b', null, String(drawn.length)), h('span', null, 'Poses drawn')),
+    h('div', null, h('b', null, String(drawn.length)), h('span', null, drawn.length === 1 ? 'Pose drawn' : 'Poses drawn')),
     h('div', null, h('b', null, clock(secs)), h('span', null, 'Time drawing')),
     h('div', null, h('b', null, secs >= 30 ? 'Logged' : 'Not logged'), h('span', null, secs >= 30 ? 'Practice log' : 'Under 30 seconds')));
-  $('#plThumbs').replaceChildren(...drawn.slice(0, 60).map(x => h('figure', null, mediaThumb(x.ref), h('figcaption', null, clock(x.s)))));
+  $('#plThumbs').replaceChildren(...drawn.slice(0, 60).map(x => {
+    const canCompare = x.ref && x.ref.kind !== 'video';
+    return h('figure', null,
+      mediaThumb(x.ref),
+      h('figcaption', null,
+        h('span', null, clock(x.s)),
+        canCompare ? h('button', {
+          type: 'button',
+          class: 'pl-thumb-cmp',
+          title: 'Compare your sketch against this reference',
+          onclick: () => {
+            closePlayer();
+            ST.mode = 'compare';
+            location.hash = '#studio';
+            stLoadRef(srcOf(x.ref), x.ref.note || boardName(x.ref.board), !!x.ref.remote);
+          }
+        }, 'Compare') : null));
+  }));
   $('#plEnd').hidden = false; $('#player').classList.remove('idle', 'warn');
   keepAwake(T.running);
   $('#plAgain').focus();
@@ -1711,7 +1855,7 @@ const ST_VIEWS = [['lines', 'Lines'], ['multiply', 'Pencil'], ['photo', 'Photo']
 const ST_DURS = [300, 600, 900, 1800];
 
 const ST = Object.assign({
-  mode: 'compose', ref: null, refName: '', frame: null, ratio: 'orig', landscape: false,
+  mode: 'analyze', ref: null, refName: '', frame: null, ratio: 'orig', landscape: false,
   guides: ['thirds'], gridN: 4, flipH: false, flipV: false, tone: 'light', border: 'black',
   fixed: false, crop: null, drawDur: 900,
   sketch: null, sketchOrig: null, sketchVer: 0, layers: null, layersKey: '', straightened: false,
@@ -1719,6 +1863,7 @@ const ST = Object.assign({
   view: 'lines', opacity: 0.9, strength: 50, lineColor: 'red', refFade: 1,
   peek: false, flicker: false, flickOn: true, align: null, corners: null,
   L: null, drag: null,
+  analyze: null, analyzeKey: '', anSub: 'comp', palCount: 8, palPick: null, showCompGuide: true, showFocal: true, showTexPatch: true, texPatch: null, texPatchSize: 0.25, compGuideId: null,
   look: { gray: false, mirror: false, steps: 0, split: 0, bright: 0, contrast: 0, blur: 0, hue: null }, lookBlocked: false, refVer: 0, cropVer: 0
 }, (() => {
   const s = LS.get('sketchhour.studio', {});
@@ -1745,6 +1890,7 @@ async function stLoadRef(src, name, remote) {
   ST.ref = { img, w: img.naturalWidth, h: img.naturalHeight, clean };
   ST.refName = (name || 'Reference').slice(0, 80);
   ST.refVer++; ST.lookBlocked = false; ST.look.hue = null;
+  ST.analyze = null; ST.analyzeKey = ''; ST.palPick = null; ST.compGuideId = null; ST.texPatch = null;
   ST.fixed = false; ST.crop = null; ST.align = null; ST.corners = null;
   ST.ratio = 'orig'; ST.landscape = ST.ref.w > ST.ref.h;
   ST.frame = { x: 0, y: 0, w: ST.ref.w, h: ST.ref.h };
@@ -2191,7 +2337,58 @@ function stPaint() {
   if (ST.look.mirror) { ctx.translate(W, 0); ctx.scale(-1, 1); }
   ctx.imageSmoothingQuality = 'high';
   if (!ST.ref) return;
-  if (ST.mode === 'compose') stPaintCompose(ctx); else stPaintCompare(ctx);
+  if (ST.mode === 'analyze') stPaintAnalyze(ctx);
+  else if (ST.mode === 'compose') stPaintCompose(ctx);
+  else stPaintCompare(ctx);
+}
+function stPaintAnalyze(ctx) {
+  const R = ST.ref, L = stFit(R.w, R.h); ST.L = L;
+  const iw = R.w * L.k, ih = R.h * L.k;
+  ctx.drawImage(stLookSrc(R.img, R.w, R.h, 'ref' + ST.refVer, stDispLong()), L.ox, L.oy, iw, ih);
+  const an = ST.analyze;
+  if (an && !an.blocked) {
+    if (ST.anSub === 'comp' && ST.showCompGuide) {
+      const gId = ST.compGuideId || (an.comp && an.comp.primary && an.comp.primary.guide) || 'thirds';
+      const prev = stGuides;
+      stGuides = new Set([gId]);
+      stDrawGuides(ctx, L.ox, L.oy, iw, ih, 1);
+      stGuides = prev;
+    }
+    if (ST.anSub === 'comp' && ST.showFocal && an.comp && an.comp.focal) {
+      const fx = L.ox + an.comp.focal.x * iw, fy = L.oy + an.comp.focal.y * ih;
+      ctx.save();
+      ctx.beginPath(); ctx.arc(fx, fy, 16, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(0,0,0,.65)'; ctx.lineWidth = 4; ctx.stroke();
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.beginPath(); ctx.arc(fx, fy, 4, 0, Math.PI * 2);
+      ctx.fillStyle = '#e27e6b'; ctx.fill();
+      ctx.restore();
+    }
+    if (ST.anSub === 'brush' && ST.showTexPatch) {
+      const tp = ST.texPatch || (an.tex && an.tex.patchRect);
+      if (tp) {
+        const side = Math.min(iw, ih) * (tp.s || ST.texPatchSize);
+        const px = Math.max(L.ox, Math.min(L.ox + iw - side, L.ox + tp.cx * iw - side / 2));
+        const py = Math.max(L.oy, Math.min(L.oy + ih - side, L.oy + tp.cy * ih - side / 2));
+        ctx.save();
+        ctx.fillStyle = 'rgba(255,255,255,.08)';
+        ctx.fillRect(px, py, side, side);
+        ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.7)';
+        ctx.setLineDash([6, 4]); ctx.strokeRect(px, py, side, side);
+        ctx.lineWidth = 1.5; ctx.strokeStyle = '#ffffff';
+        ctx.strokeRect(px, py, side, side);
+        ctx.setLineDash([]);
+        ctx.font = '600 11px sans-serif';
+        const tag = 'Grain';
+        const tw = ctx.measureText(tag).width + 10;
+        ctx.fillStyle = 'rgba(0,0,0,.72)';
+        ctx.fillRect(px, Math.max(L.oy, py - 18), tw, 17);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(tag, px + 5, Math.max(L.oy + 12, py - 6));
+        ctx.restore();
+      }
+    }
+  }
 }
 function stHandle(ctx, x, y, r) {
   ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
@@ -2443,15 +2640,101 @@ function stReadout() {
 }
 function stHint(text) { const el = $('#stHint'); el.textContent = text || ''; el.hidden = !text; }
 function stPressed(sel, attr, val) { $$(sel).forEach(b => b.setAttribute('aria-pressed', String(b.dataset[attr] === val))); }
+function stEnsureAnalyze() {
+  if (!ST.ref || !window.SHStudioAnalyze) return null;
+  const key = `${ST.refVer}|${ST.palCount}`;
+  if (ST.analyze && ST.analyzeKey === key) return ST.analyze;
+  try {
+    const comp = window.SHStudioAnalyze.analyzeComposition(ST.ref.img);
+    const pal = window.SHStudioAnalyze.generatePalette(ST.ref.img, ST.palCount);
+    const tex = window.SHStudioAnalyze.analyzeTextureAndBrush(ST.ref.img, pal, ST.texPatch ? Object.assign({}, ST.texPatch, { s: ST.texPatchSize }) : { s: ST.texPatchSize });
+    ST.analyze = { comp, pal, tex, blocked: false };
+    if (!ST.texPatch && tex && tex.patchRect) ST.texPatch = Object.assign({}, tex.patchRect);
+    if (!ST.compGuideId && comp && comp.primary) ST.compGuideId = comp.primary.guide;
+  } catch {
+    ST.analyze = { blocked: true };
+  }
+  ST.analyzeKey = key;
+  return ST.analyze;
+}
+function stRenderAnalyze() {
+  $$('#stAnSubSeg button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.sub === ST.anSub)));
+  $('#stAnComp').hidden = ST.anSub !== 'comp';
+  $('#stAnPal').hidden = ST.anSub !== 'pal';
+  $('#stAnBrush').hidden = ST.anSub !== 'brush';
+  const an = stEnsureAnalyze();
+  if (!an) return;
+  if (an.blocked) {
+    $('#stCompBadge').textContent = 'Unavailable';
+    $('#stCompNote').textContent = "This remote image blocks pixel analysis (CORS). Upload or copy the image into a board to analyze composition, palette, and texture.";
+    $('#stCompMeta').replaceChildren(); $('#stCompRunners').replaceChildren();
+    $('#stPalSwatches').replaceChildren(); $('#stPalWheel').replaceChildren();
+    $('#stPalHarmony').textContent = ''; $('#stPalHarmonyNote').textContent = ''; $('#stPalTemp').textContent = '';
+    $('#stTexBadge').textContent = ''; $('#stTexNote').textContent = '';
+    $('#stStrokeBox').replaceChildren(); $('#stShapeThumb').replaceChildren(); $('#stGrainThumb').replaceChildren();
+    $('#stBuiltinBrushes').textContent = ''; $('#stBrushRecipe').replaceChildren();
+    return;
+  }
+  const { comp, pal, tex } = an;
+  const activeStyle = comp.all.find(s => s.guide === ST.compGuideId) || comp.primary;
+  $('#stCompBadge').textContent = `${activeStyle.name} · ${activeStyle.confidence}%`;
+  $('#stCompNote').textContent = activeStyle.note;
+  $('#stCompMeta').replaceChildren(
+    h('span', null, comp.balance),
+    h('span', null, comp.flow),
+    h('span', null, `Symmetry ${comp.symmetry}%`)
+  );
+  $('#stCompRunners').replaceChildren(...[comp.primary, ...comp.runners].map(s => h('button', {
+    type: 'button', class: 'chip', 'aria-pressed': String(activeStyle.guide === s.guide),
+    onclick: () => { ST.compGuideId = s.guide; ST.showCompGuide = true; stRender(); }
+  }, `${s.name} (${s.confidence}%)`)));
+  $('#stCompGuideTg').checked = ST.showCompGuide;
+  $('#stCompFocalTg').checked = ST.showFocal;
+
+  // Palette + Color Wheel
+  $$('#stPalCountSeg button').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.n) === ST.palCount)));
+  const pickSwatch = sw => {
+    if (ST.palPick === sw.hex) { ST.palPick = null; ST.look.hue = null; }
+    else {
+      ST.palPick = sw.hex;
+      ST.look.hue = sw.hueSlot;
+      toast(`Showing ${sw.hex} (${sw.role.toLowerCase()}) on the canvas. Tap it again to show all colors.`);
+    }
+    stRender();
+  };
+  $('#stPalSwatches').replaceChildren(...pal.swatches.map(sw => h('button', {
+    type: 'button', class: 'st-swatch' + (ST.palPick === sw.hex ? ' sel' : ''),
+    title: `${sw.hex} · ${sw.role} · ${Math.max(1, Math.round(sw.share * 100))}% of the image. Show only this hue on the canvas`,
+    onclick: () => pickSwatch(sw)
+  }, h('i', { style: `background:${sw.hex}` }), h('b', null, sw.hex), h('span', null, sw.role))));
+  $('#stPalWheel').replaceChildren(window.SHStudioAnalyze.renderPaletteWheelSvg(pal, ST.palPick, pickSwatch));
+  $('#stPalHarmony').textContent = pal.harmony.title;
+  $('#stPalHarmonyNote').textContent = pal.harmony.note;
+  $('#stPalTemp').textContent = `${pal.warmPct}% warm · ${100 - pal.warmPct}% cool`;
+  $('#stPalClear').hidden = ST.look.hue == null && ST.palPick == null;
+
+  // Texture & Procreate Brush
+  $('#stTexBadge').textContent = `Looks like: ${tex.profile.name}`;
+  $('#stTexNote').textContent = `${tex.profile.summary} A best guess from the pixels: grain ${tex.metrics.grain}%, edge sharpness ${tex.metrics.sharpness}%, contrast ${tex.metrics.contrast}%.`;
+  $('#stTexPatchTg').checked = ST.showTexPatch;
+  $$('#stPatchSizeSeg button').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.s) === ST.texPatchSize)));
+  $('#stStrokeBox').replaceChildren(tex.previewCanvas);
+  $('#stShapeThumb').replaceChildren(tex.shapeCanvas);
+  $('#stGrainThumb').replaceChildren(tex.grainCanvas);
+  $('#stBuiltinBrushes').replaceChildren(h('strong', null, 'Procreate brushes to try: '), tex.profile.builtin.join(', '));
+  $('#stBrushRecipe').replaceChildren(...Object.entries(tex.profile.settings).flatMap(([k, v]) => [h('dt', null, k), h('dd', null, v)]));
+}
 function stRender() {
-  const has = !!ST.ref, compose = ST.mode === 'compose';
+  const has = !!ST.ref, analyze = ST.mode === 'analyze', compose = ST.mode === 'compose', compare = ST.mode === 'compare';
   stPressed('#stModeSeg button', 'mode', ST.mode);
   $('#stEmpty').hidden = has;
   $('#stRefName').textContent = has ? ST.refName : '';
   $('#stRefBtnLabel').textContent = has ? 'New reference' : 'Upload reference';
   $('#stNoRef').hidden = has;
+  $('#stAnalyzeBox').hidden = !has || !analyze;
   $('#stComposeBox').hidden = !has || !compose;
-  $('#stCompareBox').hidden = !has || compose;
+  $('#stCompareBox').hidden = !has || !compare;
+  if (has && analyze) stRenderAnalyze();
   if (has && compose) {
     const fixed = ST.fixed && !!ST.crop;
     for (const el of $$('.st-edit')) el.hidden = fixed;
@@ -2485,7 +2768,7 @@ function stRender() {
   $('#stTones').replaceChildren(...ST_TONES.map(([id, label]) => h('button', {
     type: 'button', class: 'chip', 'aria-pressed': String(ST.tone === id), onclick: () => { ST.tone = id; stSave(); stRender(); }
   }, label)));
-  if (has && !compose) {
+  if (has && compare) {
     const sk = !!ST.sketch;
     $('#stCmpAgainst').textContent = ST.fixed && ST.crop
       ? 'Your sketch is laid over your fixed composition.'
@@ -2525,7 +2808,7 @@ function stRender() {
     $('#' + id).value = String(lk[key]); $('#' + id + 'V').textContent = String(lk[key]);
   }
   let hint = '';
-  if (has && !compose) {
+  if (has && compare) {
     if (ST.corners) hint = 'Drag the four dots onto the corners of your drawing area, then press Apply.';
     else if (ST.align) hint = ['1 of 4 · Click a clear point on the reference, like the top of the head.',
       '2 of 4 · Click a second point far from the first, like a heel.',
@@ -2589,6 +2872,19 @@ function stBindStudio() {
     const p = stLocal(e);
     ptrs.set(e.pointerId, p);
     const touch = e.pointerType !== 'mouse';
+    if (ST.mode === 'analyze' && ST.anSub === 'brush' && ST.showTexPatch && ST.analyze && !ST.analyze.blocked) {
+      const [ix, iy] = stToImg(p), R = ST.ref;
+      if (ix >= 0 && iy >= 0 && ix <= R.w && iy <= R.h) {
+        const minS = Math.min(R.w, R.h), half = (minS * ST.texPatchSize) / 2;
+        const cx = Math.max(half, Math.min(R.w - half, ix)) / R.w;
+        const cy = Math.max(half, Math.min(R.h - half, iy)) / R.h;
+        ST.texPatch = { cx, cy, s: ST.texPatchSize };
+        ST.drag = { kind: 'texpatch' };
+        stage.style.cursor = 'grabbing';
+        stDraw();
+      }
+      return;
+    }
     if (ST.mode === 'compose' && !ST.fixed) {
       const hit = stHitFrame(p, touch);
       ST.drag = hit ? Object.assign(hit, { p0: p, f0: Object.assign({}, ST.frame) }) : null;
@@ -2637,13 +2933,25 @@ function stBindStudio() {
     }
     const d = ST.drag;
     if (!d) {
-      if (e.pointerType === 'mouse' && ST.mode === 'compose' && !ST.fixed && ST.L) {
+      if (e.pointerType === 'mouse' && ST.mode === 'analyze' && ST.anSub === 'brush' && ST.showTexPatch && ST.L) {
+        const [ix, iy] = stToImg(p), R = ST.ref;
+        stage.style.cursor = (ix >= 0 && iy >= 0 && ix <= R.w && iy <= R.h) ? 'crosshair' : '';
+      } else if (e.pointerType === 'mouse' && ST.mode === 'compose' && !ST.fixed && ST.L) {
         const hit = stHitFrame(p, false);
         stage.style.cursor = hit ? (hit.kind === 'move' ? 'move' : ST_CURSORS[hit.id]) : '';
       } else if (e.pointerType === 'mouse' && ST.mode === 'compare' && ST.sketch && !ST.align && !ST.corners) stage.style.cursor = 'grab';
       return;
     }
-    if (d.kind === 'move') {
+    if (d.kind === 'texpatch') {
+      const [ix, iy] = stToImg(p), R = ST.ref;
+      const minS = Math.min(R.w, R.h), half = (minS * ST.texPatchSize) / 2;
+      ST.texPatch = {
+        cx: Math.max(half, Math.min(R.w - half, ix)) / R.w,
+        cy: Math.max(half, Math.min(R.h - half, iy)) / R.h,
+        s: ST.texPatchSize
+      };
+      stDraw();
+    } else if (d.kind === 'move') {
       const L = ST.L;
       ST.frame = stClampFrame(Object.assign({}, d.f0, { x: d.f0.x + (p.x - d.p0.x) / L.k, y: d.f0.y + (p.y - d.p0.y) / L.k }));
       stReadout(); stDraw();
@@ -2658,10 +2966,19 @@ function stBindStudio() {
       stDraw();
     }
   });
+  const stRefreshPatch = () => {
+    const an = ST.analyze;
+    if (!an || an.blocked || !an.tex || !window.SHStudioAnalyze) return;
+    window.SHStudioAnalyze.updateTexturePatch(an.tex, an.pal, ST.texPatch ? Object.assign({}, ST.texPatch, { s: ST.texPatchSize }) : { s: ST.texPatchSize });
+    $('#stStrokeBox').replaceChildren(an.tex.previewCanvas);
+    $('#stGrainThumb').replaceChildren(an.tex.grainCanvas);
+    stDraw();
+  };
   const up = e => {
     ptrs.delete(e.pointerId);
     if (ptrs.size < 2) pinch = null;
     if (ST.drag && ST.drag.kind === 'sketch') stRender();
+    if (ST.drag && ST.drag.kind === 'texpatch') { stage.style.cursor = 'crosshair'; stRefreshPatch(); }
     ST.drag = null;
   };
   stage.addEventListener('pointerup', up);
@@ -2689,6 +3006,46 @@ function stBindStudio() {
 
   // panel controls
   $$('#stModeSeg button').forEach(b => b.addEventListener('click', () => { ST.mode = b.dataset.mode; ST.align = null; ST.corners = null; stRender(); }));
+  $$('#stAnSubSeg button').forEach(b => b.addEventListener('click', () => { ST.anSub = b.dataset.sub; stRender(); }));
+  $('#stCompGuideTg').addEventListener('change', e => { ST.showCompGuide = e.target.checked; stDraw(); });
+  $('#stCompFocalTg').addEventListener('change', e => { ST.showFocal = e.target.checked; stDraw(); });
+  $('#stTexPatchTg').addEventListener('change', e => { ST.showTexPatch = e.target.checked; stDraw(); });
+  $$('#stPatchSizeSeg button').forEach(b => b.addEventListener('click', () => {
+    ST.texPatchSize = Number(b.dataset.s);
+    if (ST.texPatch) ST.texPatch.s = ST.texPatchSize;
+    $$('#stPatchSizeSeg button').forEach(x => x.setAttribute('aria-pressed', String(Number(x.dataset.s) === ST.texPatchSize)));
+    stRefreshPatch();
+  }));
+  $$('#stPalCountSeg button').forEach(b => b.addEventListener('click', () => { ST.palCount = Number(b.dataset.n); ST.palPick = null; stRender(); }));
+  $('#stPalClear').addEventListener('click', () => { ST.palPick = null; ST.look.hue = null; stRender(); });
+  $('#stDlSwatches').addEventListener('click', () => {
+    const an = stEnsureAnalyze(); if (!an || an.blocked) return;
+    const safe = (ST.refName || 'sketch-hour').replace(/[^a-z0-9-_]+/gi, '-').toLowerCase();
+    window.SHStudioAnalyze.triggerDownload(window.SHStudioAnalyze.buildProcreateSwatchesBlob(ST.refName || 'Sketch Hour', an.pal.swatches), `${safe}.swatches`);
+    toast('Downloaded Procreate .swatches palette.');
+  });
+  $('#stDlPalPng').addEventListener('click', () => {
+    const an = stEnsureAnalyze(); if (!an || an.blocked) return;
+    window.SHStudioAnalyze.exportPalettePng(ST.refName, an.pal);
+  });
+  $('#stCopyHex').addEventListener('click', () => {
+    const an = stEnsureAnalyze(); if (!an || an.blocked) return;
+    const text = an.pal.swatches.map(s => `${s.hex} (${s.role})`).join('\n');
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => toast('Copied HEX palette to clipboard.'));
+  });
+  $('#stDlBrushPack').addEventListener('click', () => {
+    const an = stEnsureAnalyze(); if (!an || an.blocked) return;
+    window.SHStudioAnalyze.exportBrushPackZip(ST.refName, an.pal, an.tex);
+    toast('Brush kit downloaded: shape, grain, palette and how to build the brush in Procreate.');
+  });
+  $('#stDlShape').addEventListener('click', () => {
+    const an = stEnsureAnalyze(); if (!an || an.blocked) return;
+    stDownload(an.tex.shapeCanvas, 'procreate-brush-shape.png');
+  });
+  $('#stDlGrain').addEventListener('click', () => {
+    const an = stEnsureAnalyze(); if (!an || an.blocked) return;
+    stDownload(an.tex.grainCanvas, 'procreate-brush-grain.png');
+  });
   $('#stRefFile').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (f) stLoadRef(f, f.name.replace(/\.[^.]+$/, '')); });
   $('#stSample').addEventListener('click', stSample);
   $('#stOrient').addEventListener('click', () => { ST.landscape = !ST.landscape; stReshape(); stRender(); });
@@ -3006,12 +3363,16 @@ function renderUnit(u) {
 
 /* ============ routing + render ============ */
 const VIEWS = ['practice', 'learn', 'library', 'timer', 'sources', 'studio'];
+const VIEW_GROUP = { practice: 'practice', timer: 'practice', library: 'references', sources: 'references', studio: 'studio', learn: 'learn' };
 function route() {
-  const v = (location.hash || '').slice(1).split('/')[0];
+  let v = (location.hash || '').slice(1).split('/')[0];
+  if (v === 'compare') v = 'studio';
+  if (v === 'references') v = 'library';
   const next = VIEWS.includes(v) ? v : 'practice';
   const changed = next !== S.view; S.view = next;
   for (const n of VIEWS) $('#v-' + n).hidden = n !== S.view;
-  $$('.tab').forEach(t => t.setAttribute('aria-current', t.dataset.view === S.view ? 'page' : 'false'));
+  const grp = VIEW_GROUP[S.view] || 'practice';
+  $$('.tab').forEach(t => t.setAttribute('aria-current', (t.dataset.group || t.dataset.view) === grp ? 'page' : 'false'));
   if (changed) window.scrollTo(0, 0);
   if (S.view === 'studio') stRender();
   if (S.view === 'learn') renderLearn();
@@ -3027,6 +3388,7 @@ function bind() {
   window.addEventListener('hashchange', route);
   // practice
   $$('#modeSeg button').forEach(b => b.addEventListener('click', () => { CFG.mode = b.dataset.mode; saveCfg(); renderPractice(); }));
+  $$('#logRangeSeg button').forEach(b => b.addEventListener('click', () => { logRange = Number(b.dataset.r) || 90; LS.set('sketchhour.logRange', logRange); renderLog(); }));
   // minutes per pose: 15 seconds to 2 hours; on leaving the box it shows the length actually used
   $('#durCustom').addEventListener('input', e => {
     const v = parseFloat(e.target.value);
@@ -3159,7 +3521,24 @@ function bind() {
   // player
   const pl = $('#player');
   pl.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') poke(); });
-  $('#plFrame').addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') { if (pl.classList.contains('idle')) poke(); else if (P.running) pl.classList.add('idle'); } });
+  // touch: swipe left/right to skip poses (not while zoomed in), tap to show or hide the controls
+  let sw = null, multi = false;
+  $('#plFrame').addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse') return;
+    if (e.isPrimary) { sw = { x: e.clientX, y: e.clientY, t: performance.now() }; multi = false; } else multi = true;
+  });
+  $('#plFrame').addEventListener('pointercancel', () => { sw = null; });
+  $('#plFrame').addEventListener('pointerup', e => {
+    if (e.pointerType === 'mouse' || !e.isPrimary) return;
+    const s = sw; sw = null;
+    if (multi || PLZ.z > 1.02) return;
+    if (s && P.active && $('#plEnd').hidden) {
+      const dx = e.clientX - s.x, dy = e.clientY - s.y;
+      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5 && performance.now() - s.t < 800) { advance(dx < 0 ? 1 : -1); poke(); return; }
+      if (Math.hypot(dx, dy) > 12) return;
+    }
+    if (pl.classList.contains('idle')) poke(); else if (P.running) pl.classList.add('idle');
+  });
   $('#plPause').addEventListener('click', () => setPaused(P.running));
   $('#plNext').addEventListener('click', () => advance(1));
   $('#plPrev').addEventListener('click', () => advance(-1));
@@ -3294,7 +3673,7 @@ function bind() {
 
 /* ============ start ============ */
 async function init() {
-  bind(); route(); renderAll(); renderTimer(); renderLog();
+  bind(); plBindZoom(); route(); renderAll(); renderTimer(); renderLog();
   genSamples();
   await Promise.all([Local.start(), loadPublished()]);
   S.loaded = true;
