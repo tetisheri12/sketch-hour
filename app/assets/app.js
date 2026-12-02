@@ -598,7 +598,7 @@ function renderPractice() {
   $('#optShuffle').checked = CFG.shuffle; $('#optGray').checked = CFG.gray; $('#optFlips').checked = CFG.flips;
   $('#optGrid').checked = CFG.grid; $('#optSound').checked = CFG.sound;
   let hint = '';
-  if (!avail) hint = S.samplesReady ? 'These boards are empty. Add references in Library or Sources.' : 'Preparing sample references…';
+  if (!avail) hint = S.samplesReady ? 'These boards are empty. Add photos in the References tab.' : 'Preparing sample references…';
   else if (avail < poses) hint = `References repeat after ${avail}.`;
   else if (usingSamples) hint = 'Using sample mannequins until you ';
   if (usingSamples && avail && avail >= poses) $('#startHint').replaceChildren(hint, h('label', { class: 'linkish', for: 'pracFileIn' }, 'add your own photos'), '.');
@@ -1027,7 +1027,7 @@ function tickPlayer(now) {
 /** Hides the pin on screen from its board and swaps in another photo for this pose (and any later one). */
 function hidePlaying() {
   const e = P.plan[P.i]; if (!e || e.t !== 'pose') return;
-  if (!isPinRef(e.ref)) { toast(e.ref && e.ref.sample ? "Sample references can't be hidden." : 'Only Pinterest pins can be hidden. Remove your own uploads in Library.'); return; }
+  if (!isPinRef(e.ref)) { toast(e.ref && e.ref.sample ? "Sample references can't be hidden." : 'Only Pinterest pins can be hidden. Remove your own uploads in the References tab.'); return; }
   const gone = e.ref;
   setPinHidden(gone.board, gone.pin, true);
   const left = realRefs(gone.board).filter(r => !r.pending);
@@ -1492,7 +1492,7 @@ function hideViewed() {
   const r = V.list[V.i]; if (!isPinRef(r)) return;
   setPinHidden(r.board, r.pin, true);
   V.list.splice(V.i, 1);
-  renderAll(); toast(`Hidden from ${boardName(r.board)}. Hide photos in the Library brings it back.`);
+  renderAll(); toast(`Hidden from ${boardName(r.board)}. To bring it back, use Hide photos in the References tab.`);
   if (!V.list.length) { closeViewer(); return; }
   if (V.i >= V.list.length) V.i = 0;
   loadViewer();
@@ -3217,14 +3217,21 @@ async function lnStart(e) {
   const label = `${u.track.name} ${u.level}: ${u.title}`;
   if (e.t === 'session' || e.t === 'board') {
     const base = e.t === 'board' ? poolFor(e.board) : setRefs(e.set);
-    if (!base.length) { toast(`Your ${boardName(e.board)} board is empty. Add references in Library or Sources first.`); return; }
+    if (!base.length) { toast(`Your ${boardName(e.board)} board is empty. Add photos in the References tab first.`); return; }
     const plan = [];
     for (const [n, d] of e.plan) for (let i = 0; i < n; i++) plan.push({ t: 'pose', dur: d });
     runSession(base, plan, { label, shuffle: true, flips: false, gray: !!e.gray, grid: false, sound: CFG.sound, learn, again: () => lnStart(e) });
   } else if (e.t === 'study') {
     const list = setRefs(e.set);
     openViewer(list, Math.floor(Math.random() * list.length));
-    tSet(e.min * 60, label, learn); tToggle();
+    // the viewer's length menu only lists 2–15 min; add the exercise's length (20–45 min) so the menu matches the clock
+    const sec = e.min * 60, sel = $('#vwStudyDur');
+    if (sel) {
+      if (![...sel.options].some(o => Number(o.value) === sec)) sel.append(h('option', { value: String(sec) }, `${e.min} min`));
+      sel.value = String(sec);
+    }
+    tSet(sec, label, learn); tToggle();
+    toast(`${e.min}-minute study timer started.`);
   } else if (e.t === 'studio') {
     const r = pick(setRefs(e.set));
     ST.mode = 'compose'; location.hash = '#studio';
