@@ -106,14 +106,17 @@ The boards the site shows are listed in `boards.json`:
 
 ## 6. The curriculum
 
-The Learn tab and the `/curriculum/` page both read `app/assets/curriculum.json`. Don't edit that file by hand; it's generated:
+The Learn tab and the `/curriculum/` page both read `app/assets/curriculum.json`. Don't edit that file by hand; it's generated, and the deploy regenerates it on every push:
 
 ```bash
 python3 tools/build_curriculum.py
 ```
 
-- **Tracks, units and exercises** are written out in `tools/build_curriculum.py` (`TRACKS` and the suggested order in `PATH`). Each exercise is a timed session (`S`), a session from one of your boards (`B`), a study with the timer (`STUDY`), a Studio exercise (`STUDIO`) or a timer with no reference (`FREE`).
-- **Lesson text** for each unit page is in `GUIDE`: why the unit matters, the numbered method, common mistakes and what to expect. Units that use a method from [Drawabox](https://drawabox.com/) credit it with links (`credit`); write the text in our own words. An exercise can also have its own `steps`. Keep exercise order when adding exercises (add new ones at the end), because progress is saved by exercise ID (`per-1a`, `per-1b`…).
+- **The text is written in Notion** ("Sketch Hour — Learn Curriculum", one page per track). `tools/notion_import.py` turns those pages into `tools/curriculum-content.json`, which is the source the build reads: tracks, units, steps, exercises, the "Before you move on" questions and the suggested path. Write the text in our own words; units that use a method from [Drawabox](https://drawabox.com/) credit it with links. Progress is saved by exercise ID (`per-1a`, `per-1b`…); the import keeps IDs when an exercise keeps its title or its place, and lists anything that would lose progress.
+- **Drawings for a unit** go in `app/assets/img/learn/`, named by unit ID, and appear on the unit page by themselves after the next push:
+  - `fig-1-guide.webp`: the hand-drawn guide sheet, 2:1 landscape (for example 1600 × 800). Black lines on transparent, or drawn on cream paper for value and color.
+  - `fig-1-clip.mp4`: a short demo time-lapse, muted, under 1 MB if possible; `fig-1-clip.webp` is its still.
+  - `fig-1-step-1.webp`, `fig-1-step-2.webp`…: square sketches for the "How to do it" steps, in order.
 - **Museum references** are listed in `tools/museum.json` by Art Institute of Chicago artwork and image IDs. They're public-domain works the museum releases as CC0, and they load from the museum's image server, so they don't take space in the repository.
 - **Rendered references** are in `app/refs/` (about 4 MB). To change or add some, edit `tools/refs/poses.js` or `tools/refs/jobs-all.js`, then run `cd tools/refs && npm install && npx playwright install chromium && npm run render`, and rebuild the curriculum.
 - The same command updates the `/curriculum/` web page (the part between the `generated:curriculum` comments).

@@ -35,6 +35,9 @@ jobs:
       - name: Sync Pinterest boards from boards.json
         run: node scripts/sync-boards.js --previous "${{ steps.pages.outputs.base_url }}/data/boards.json"
 
+      - name: Build the curriculum (picks up new Learn drawings in app/assets/img/learn)
+        run: python3 tools/build_curriculum.py
+
       - name: Point links at the site's base path
         run: node scripts/prefix-base.js app "${{ steps.pages.outputs.base_path }}"
 

@@ -3158,7 +3158,7 @@ function stKey(e) {
 
 
 /* ============ learn: curriculum and progress ============ */
-/* The curriculum lives in assets/curriculum.json (built by tools/build_curriculum.py).
+/* The curriculum lives in assets/curriculum.json (built by tools/build_curriculum.py from tools/curriculum-content.json).
    Progress is kept in this browser: checked exercises in S.meta.learn.done, practice seconds per track in S.meta.learn.secs. */
 const AIC_IIIF = 'https://www.artic.edu/iiif/2/';
 const CUR = { data: null, loading: null, units: new Map(), ex: new Map(), term: new Map(), order: [], refs: new Map() };
@@ -3319,29 +3319,69 @@ function renderOverview() {
   }
   $('#lnFoot').textContent = `${d.pace} Rendered references are made by Sketch Hour; museum references are public-domain works from the Art Institute of Chicago. Progress is saved in this browser.`;
 }
+/* A unit page leads with the hand-drawn guide and demo clip when they exist (u.media, found by file name at build time):
+   drawing first, then short steps, exercises and a self-check. The longer text sits in "More about this unit". */
+function lnChecks() { return LS.get('sketchhour.learnChecks', {}) || {}; }
 function renderUnit(u) {
   const d = CUR.data, term = CUR.term.get(u.id), i = CUR.order.indexOf(u.id);
   const prev = CUR.units.get(CUR.order[i - 1]), next = CUR.units.get(CUR.order[i + 1]);
-  const p = unitProg(u);
+  const p = unitProg(u), m = u.media || {};
   const sets = [...new Set(u.ex.filter(e => e.set).map(e => e.set))];
   const list = (tag, cls, items) => h(tag, { class: cls }, ...items.map(x => h('li', null, x)));
-  const look = h('div', null, h('div', { class: 'lbl' }, 'Look for'), list('ul', 'ln-look', u.look));
+  const drawn = !!(m.guide || m.clip);
+
+  // the drawing band: guide sheet (with the diagram's caption under it) and the demo clip beside it
+  let band = null;
+  if (drawn) {
+    const clip = m.clip ? h('video', { class: 'ln-clip', src: BASE + m.clip.src, poster: m.clip.poster ? BASE + m.clip.poster : null,
+      muted: true, playsinline: true, controls: true, preload: 'metadata', 'aria-label': `Demo: ${u.title}` }) : null;
+    if (clip) clip.muted = true;
+    band = h('section', { class: 'ln-band' + (m.guide && m.clip ? ' two' : '') },
+      m.guide ? h('figure', { class: 'ln-sheet' },
+        h('img', { src: BASE + m.guide.src, width: m.guide.w, height: m.guide.h, alt: u.diagram ? `${u.diagram.title}: ${u.diagram.caption}` : `Drawing: ${u.title}` }),
+        u.diagram ? h('figcaption', null, u.diagram.caption) : null) : null,
+      clip ? h('figure', { class: 'ln-clipbox' }, clip, h('figcaption', null, 'Watch it drawn')) : null);
+  } else if (u.diagram) {
+    band = h('aside', { class: 'ln-idea' }, h('b', null, u.diagram.title), h('p', null, u.diagram.caption));
+  }
+
+  // steps: with step sketches they become a strip of small drawings, otherwise a numbered list
+  const how = m.steps && m.steps.length
+    ? h('ol', { class: 'ln-stepcards' }, ...u.steps.map((t, k) => h('li', null,
+        m.steps[k] ? h('img', { src: BASE + m.steps[k], alt: '', loading: 'lazy' }) : h('span', { class: 'ln-stepnum' }, String(k + 1)), // a step without its sketch yet gets a small number
+        h('span', null, t))))
+    : list('ol', 'ln-steps', u.steps || []);
+
+  const checks = lnChecks();
+  const checkList = u.checks && u.checks.length ? h('section', { class: 'ln-checks' },
+    h('div', { class: 'lbl' }, 'Before you move on'),
+    h('ul', null, ...u.checks.map((c, k) => {
+      const key = `${u.id}.${k}`, cb = h('input', { type: 'checkbox' });
+      cb.checked = !!checks[key];
+      cb.addEventListener('change', () => { const all = lnChecks(); if (cb.checked) all[key] = 1; else delete all[key]; LS.set('sketchhour.learnChecks', all); });
+      return h('li', null, h('label', null, cb, h('span', null, c)));
+    }))) : null;
+
+  const more = h('details', { class: 'ln-more' },
+    h('summary', null, 'More about this unit'),
+    h('div', { class: 'ln-more-in' },
+      u.why ? h('div', null, h('div', { class: 'lbl' }, 'Why this unit'), h('p', null, u.why)) : null,
+      u.look ? h('div', null, h('div', { class: 'lbl' }, 'Look for'), list('ul', 'ln-look', u.look)) : null,
+      u.mistakes ? h('div', null, h('div', { class: 'lbl' }, 'Common mistakes'), list('ul', 'ln-mistakes', u.mistakes)) : null,
+      u.track.rules ? h('div', null, h('div', { class: 'lbl' }, `Rules of ${u.track.name.toLowerCase()}`), list('ol', 'ln-rules', u.track.rules)) : null,
+      u.credit ? h('p', { class: 'ln-method' }, 'Method from ',
+        h('a', { href: 'https://drawabox.com/', target: '_blank', rel: 'noopener' }, 'Drawabox'), ': ',
+        ...u.credit.flatMap((c, k) => [k ? ' · ' : null, h('a', { href: c.url, target: '_blank', rel: 'noopener' }, c.label)])) : null));
+  if (!drawn) more.open = true;
+
   $('#lnUnit').replaceChildren(...[
     h('button', { type: 'button', class: 'linkish ln-back', onclick: () => { location.hash = '#learn'; } }, '← All units'),
     h('header', { class: 'ln-unit-head' },
       h('span', { class: 'lbl' }, `${u.track.name} · Level ${u.level} of ${u.track.units.length} · Term ${term}`),
       h('h2', null, u.title),
       h('p', null, u.goal)),
-    u.why ? h('section', { class: 'ln-why' }, h('div', { class: 'lbl' }, 'Why this unit'), h('p', null, u.why)) : null,
-    // lesson: the method on the left, what to look for and common mistakes on the right
-    u.steps ? h('section', { class: 'ln-guide' },
-      h('div', { class: 'ln-guide-how' }, h('div', { class: 'lbl' }, 'How to do it'), list('ol', 'ln-steps', u.steps)),
-      h('div', { class: 'ln-guide-side' }, look,
-        u.mistakes ? h('div', null, h('div', { class: 'lbl' }, 'Common mistakes'), list('ul', 'ln-mistakes', u.mistakes)) : null),
-      u.credit ? h('p', { class: 'ln-method' }, 'Method from ',
-        h('a', { href: 'https://drawabox.com/', target: '_blank', rel: 'noopener' }, 'Drawabox'), ': ',
-        ...u.credit.flatMap((c, k) => [k ? ' · ' : null, h('a', { href: c.url, target: '_blank', rel: 'noopener' }, c.label)])) : null)
-      : h('section', null, look),
+    band,
+    u.steps && u.steps.length ? h('section', { class: 'ln-how' }, h('div', { class: 'lbl' }, 'How to do it'), how) : null,
     h('section', { class: 'ln-ex-sec' },
       h('div', { class: 'lbl' }, `Exercises · ${p.d} of ${p.n} done`),
       u.expect ? h('aside', { class: 'ln-expect' }, h('b', null, 'Struggling is normal'), h('p', null, u.expect)) : null,
@@ -3355,6 +3395,8 @@ function renderUnit(u) {
             h('span', { class: 'meta' }, exMeta(e))),
           h('button', { type: 'button', class: 'btn' + (done ? '' : ' primary'), onclick: () => lnStart(e) }, icon('play'), done ? 'Again' : 'Start'));
       }))),
+    checkList,
+    more,
     sets.length ? h('section', { class: 'ln-refs' }, h('div', { class: 'lbl' }, 'References in this unit'), ...sets.map(sid => {
       const s = d.sets[sid], list = setRefs(sid);
       return h('div', { class: 'ln-set' },

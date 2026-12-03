@@ -1,0 +1,2140 @@
+{
+ "pace": "About a month per unit, three units per term.",
+ "tracks": [
+  {
+   "id": "figure",
+   "name": "Figure",
+   "blurb": "Movement, structure, anatomy, proportion and clothing of the whole body.",
+   "units": [
+    {
+     "id": "fig-1",
+     "title": "Gesture",
+     "level": 1,
+     "goal": "Catch the movement and weight of a pose before any detail. A gesture is a few rhythmic lines that show how the body turns, tilts, tips and twists.",
+     "why": "Gesture is the base of every figure drawing. Even a stationary pose holds movement through turning, tilting, tipping and twisting — if that rhythm is right, the drawing feels alive.",
+     "diagram": {
+      "title": "Line of action and contrapposto",
+      "caption": "One sweeping curve carries the pose while shoulders and hips tilt against each other over the supporting foot."
+     },
+     "steps": [
+      "Look at the whole pose for a few seconds before touching the page. Find where the weight lands.",
+      "Draw one long, sweeping line of action from the head through the torso to the supporting foot.",
+      "Mark the opposing tilts of the shoulders and the hips (contrapposto) as two short axis lines.",
+      "Add the head and limbs as single flowing lines that follow the stretch and pinch of the torso.",
+      "When the time is up, stop immediately and move to the next pose."
+     ],
+     "look": [
+      "One long line of action from the head through the spine to the weight-bearing foot",
+      "Contrapposto: shoulders and hips tilt in opposite directions over the supporting leg",
+      "Notice the stretch side and the pinch side of the torso",
+      "When the time is up, stop, even mid-line"
+     ],
+     "mistakes": [
+      "Tracing the outer contour instead of drawing the movement through the body",
+      "Short, hairy strokes instead of one confident searching line",
+      "Straightening the pose so the torso loses its tilt and twist"
+     ],
+     "ex": [
+      {
+       "title": "20 poses, 30 seconds each",
+       "how": "Only the line of action, weight-bearing foot, and the tilt of shoulders and hips.",
+       "t": "session",
+       "set": "fig-gesture",
+       "plan": [
+        [
+         20,
+         30
+        ]
+       ],
+       "id": "fig-1a"
+      },
+      {
+       "title": "10 poses, 1 minute each",
+       "how": "Add the head and limbs as single rhythmic lines that flow out of the torso.",
+       "t": "session",
+       "set": "fig-gesture",
+       "plan": [
+        [
+         10,
+         60
+        ]
+       ],
+       "id": "fig-1b"
+      },
+      {
+       "title": "5 poses, 2 minutes each",
+       "how": "Put the rib cage and pelvis on top of the gesture as two simple tilted masses.",
+       "t": "session",
+       "set": "fig-gesture",
+       "plan": [
+        [
+         5,
+         120
+        ]
+       ],
+       "id": "fig-1c"
+      }
+     ],
+     "checks": [
+      "Can you tell which foot carries the weight at a glance?",
+      "Do the shoulders and hips tilt against each other instead of staying horizontal?",
+      "Does one main curve tie the whole figure together?"
+     ],
+     "expect": "Your first gestures will look like scribbles, and that's fine. You're training your eye to read weight and rhythm fast, not making finished drawings."
+    },
+    {
+     "id": "fig-2",
+     "title": "Structure",
+     "level": 2,
+     "goal": "Turn the gesture into solid forms in space: boxes for the rib cage and pelvis, cylinders for the limbs, anchored by key bony landmarks.",
+     "why": "A gesture is flat on the page. Boxes, cylinders and surface landmarks give the figure a front, sides and a back so it sits convincingly in space from any angle.",
+     "diagram": {
+      "title": "Twisted torso boxes and wrapping cross-contours",
+      "caption": "Front and side planes turn the torso in space; curved ellipses around a cylinder show which way a limb points."
+     },
+     "steps": [
+      "Start with a quick gesture line so the movement stays alive.",
+      "Place the rib cage and pelvis as two boxes, using the sternum and hip crests to show how they tilt and twist.",
+      "Connect them with the spine and mark the collarbones across the top of the rib cage.",
+      "Build the arms and legs as tapering cylinders, adding wrapping cross-contour ellipses to show which way each limb points.",
+      "Draw through every form, including the hidden edges behind overlaps."
+     ],
+     "look": [
+      "Bony landmarks that stay close to the surface: collarbones, sternum, rib arch and hip crests",
+      "Draw through the forms, including the edges you cannot see",
+      "Wrap cross-contour ellipses around limbs to show which way they point in space",
+      "Where one form overlaps another, show it with a clear line"
+     ],
+     "mistakes": [
+      "Losing the gesture as soon as the boxes go on top",
+      "Drawing every box and cylinder flat-on, facing the viewer",
+      "Skipping overlapping lines, so it's unclear which limb is closer"
+     ],
+     "ex": [
+      {
+       "title": "8 poses, 2 minutes each",
+       "how": "Chest and pelvis as boxes. Mark the sternum and hip line to show how they twist against each other.",
+       "t": "session",
+       "set": "fig-gesture",
+       "plan": [
+        [
+         8,
+         120
+        ]
+       ],
+       "id": "fig-2a"
+      },
+      {
+       "title": "6 views from above and below, 3 minutes each",
+       "how": "Limbs as tapering cylinders with wrapping ellipses. Overlaps tell what is in front.",
+       "t": "session",
+       "set": "fig-foreshort",
+       "plan": [
+        [
+         6,
+         180
+        ]
+       ],
+       "id": "fig-2b"
+      },
+      {
+       "title": "Five poses from memory",
+       "how": "Without a reference, draw five mannequin poses from today, using boxes, cylinders and cross-contours.",
+       "t": "free",
+       "min": 15,
+       "id": "fig-2c"
+      }
+     ],
+     "checks": [
+      "Can you clearly read the front plane versus the side plane of both chest and pelvis?",
+      "Do your cross-contour ellipses curve in the direction each limb is pointing?",
+      "Do overlapping lines clearly separate near limbs from far ones?"
+     ],
+     "expect": "Boxes and cross-contours on a body feel mechanical at first. Keep drawing them through: form sensitivity comes from feeling volume wrap around."
+    },
+    {
+     "id": "fig-3",
+     "title": "Proportion",
+     "level": 3,
+     "goal": "Measure, align and check. Compare lengths against the head, drop plumb lines for balance, and check your drawing over the reference.",
+     "why": "Proportion and balance make a figure believable. Measuring against one unit and checking vertical plumb lines exposes the habits where your eye still guesses wrong.",
+     "steps": [
+      "Lightly block in the gesture and the major masses first.",
+      "Drop a vertical plumb line from the pit of the neck to see where it lands relative to the supporting foot.",
+      "Choose one unit, such as the head, and compare torso and limb lengths against it.",
+      "Check the halfway point of the standing figure and read the negative shapes between arms and torso.",
+      "In Compare, lay your drawing over the reference and note the single biggest proportion error."
+     ],
+     "look": [
+      "Drop a vertical plumb line from the pit of the neck to the weight-bearing foot",
+      "Find the halfway point of the standing figure: usually around the pubic bone or hip joint",
+      "Compare one length with another before you commit, and read the negative shapes between limbs"
+     ],
+     "mistakes": [
+      "Measuring tiny details before the big masses and balance are set",
+      "Drawing the head too large or the hands and feet too small",
+      "Spotting an error in Compare without watching for it in the next pose"
+     ],
+     "ex": [
+      {
+       "title": "Draw one pose, then compare",
+       "how": "Draw a pose for 15 minutes using plumb lines and head units, then lay it over the reference in Compare.",
+       "t": "studio",
+       "set": "fig-gesture",
+       "min": 15,
+       "id": "fig-3a"
+      },
+      {
+       "title": "4 foreshortened poses, 5 minutes each",
+       "how": "Measure apparent lengths with your pencil at arm's length rather than guessing real lengths.",
+       "t": "session",
+       "set": "fig-foreshort",
+       "plan": [
+        [
+         4,
+         300
+        ]
+       ],
+       "id": "fig-3b"
+      },
+      {
+       "title": "A foreshortened pose, checked",
+       "how": "Draw for 20 minutes, then check your proportions and joint alignments in Compare.",
+       "t": "studio",
+       "set": "fig-foreshort",
+       "min": 20,
+       "id": "fig-3c"
+      }
+     ],
+     "checks": [
+      "Does the figure look balanced over its weight-bearing foot?",
+      "Did you check the halfway point before adding detail?",
+      "Do the negative spaces between the limbs match the reference?"
+     ],
+     "expect": "Compare will show mistakes in every drawing, even strong ones. Pick the one habit you repeat most and watch for it on the very next pose."
+    },
+    {
+     "id": "fig-4",
+     "title": "Master figure drawings",
+     "level": 4,
+     "goal": "Copy drawings by artists who solved movement, anatomy and tone before you, and notice their choices.",
+     "why": "Master drawings show how experienced artists solved gesture, anatomy, line weight and tone together. Copying them slowly reveals choices you miss by just looking.",
+     "steps": [
+      "Spend a full minute studying the drawing first: where does the weight sit, and where is the focus?",
+      "Copy the gesture and big proportions before any anatomy.",
+      "Block in the major planes and bony landmarks, noticing what the artist left out.",
+      "Match which lines are dark and sharp (overlaps, shadow edges) and which stay light.",
+      "Name one choice the artist made that you want to try in your own sketches."
+     ],
+     "look": [
+      "How the artist uses line weight to suggest weight, overlap and shadow",
+      "Where they simplified muscles into broad planes and where they sharpened a bony landmark",
+      "Copy the gesture and proportions first, the shading last"
+     ],
+     "mistakes": [
+      "Copying line by line from the head down so proportions drift",
+      "Imitating surface hatching without understanding the form beneath it",
+      "Trying to finish every small detail instead of studying the big decisions"
+     ],
+     "ex": [
+      {
+       "title": "6 drawings, 2 minutes each",
+       "how": "A quick gesture and rib-cage/pelvis tilt over each master drawing.",
+       "t": "session",
+       "set": "m-figures",
+       "plan": [
+        [
+         6,
+         120
+        ]
+       ],
+       "id": "fig-4a"
+      },
+      {
+       "title": "One copy, 30 minutes",
+       "how": "Pick one drawing and copy its construction, major planes and tonal grouping.",
+       "t": "study",
+       "set": "m-figures",
+       "min": 30,
+       "id": "fig-4b"
+      },
+      {
+       "title": "Copy and compare",
+       "how": "Copy a drawing for 30 minutes, then lay your copy over it in Compare.",
+       "t": "studio",
+       "set": "m-figures",
+       "min": 30,
+       "id": "fig-4c"
+      }
+     ],
+     "checks": [
+      "Does your copy keep the same energy and balance as the original?",
+      "Did you vary your line weight where the master did?",
+      "Can you name one specific technique you noticed and want to reuse?"
+     ],
+     "expect": "Your copy doesn't need to be a twin of the original. You learn from the choices you uncover while building it."
+    },
+    {
+     "id": "fig-5",
+     "title": "Clothed figures",
+     "level": 5,
+     "goal": "Simulate how fabric responds to the body underneath, rather than memorizing fold recipes. Pose, gravity, tension and cloth weight decide every fold.",
+     "why": "Fabric has no fixed shape to memorize — it reacts to the body, gravity and movement. Learning to simulate those forces holistically lets you dress any pose believably.",
+     "diagram": {
+      "title": "Simulate fabric: tension, compression and gravity",
+      "caption": "Cloth stretches smooth over the outside of a bent joint, bunches into folds on the inside, and hangs with gravity below."
+     },
+     "steps": [
+      "Draw the underlying figure gesture and simple volumes first so the cloth has something solid to rest on.",
+      "Mark the anchor points where the garment hangs or grips the body (shoulders, collar, waist, hips).",
+      "Locate tension points where joints stretch the fabric tight, and compression zones where bent joints bunch it up.",
+      "Let loose fabric hang straight with gravity, breaking the outer silhouette where folds overlap.",
+      "Keep folds simple: two or three clear main folds read far better than twenty tiny wrinkles."
+     ],
+     "look": [
+      "Find the anchor and tension points first: shoulders, elbows, waist, hips and knees",
+      "Fabric stretches tight across the outside of a bent joint and bunches into folds on the inside",
+      "Follow gravity: loose cloth hangs straight down until another form catches it",
+      "The silhouette of the clothing still echoes the gesture and volume of the figure inside"
+     ],
+     "mistakes": [
+      "Drawing clothing without first establishing the figure underneath",
+      "Pasting memorized fold shapes onto a pose without checking where the fabric pulls",
+      "Drawing tight, identical wrinkles everywhere instead of leaving smooth stretched areas"
+     ],
+     "ex": [
+      {
+       "title": "8 clothed figures, 2 minutes each",
+       "how": "Draw the underlying gesture first, then wrap the outer silhouette and only the 2 or 3 main tension folds.",
+       "t": "session",
+       "set": "m-composition",
+       "plan": [
+        [
+         8,
+         120
+        ]
+       ],
+       "id": "fig-5a"
+      },
+      {
+       "title": "Drape and form study, 25 minutes",
+       "how": "Pick a clothed or draped figure and trace where each fold starts (tension) and where it relaxes (gravity).",
+       "t": "study",
+       "set": "m-figures",
+       "min": 25,
+       "id": "fig-5b"
+      },
+      {
+       "title": "Dress a pose from imagination",
+       "how": "Sketch three simple mannequin poses, then dress each one in a heavy hoodie or jacket, simulating tension, compression and gravity.",
+       "t": "free",
+       "min": 20,
+       "id": "fig-5c"
+      }
+     ],
+     "checks": [
+      "Can you still feel the pose and volume of the body under the clothes?",
+      "Does every major fold trace back to a tension point, a bent joint, or gravity?",
+      "Did you leave smooth resting areas instead of covering everything in wrinkles?"
+     ],
+     "expect": "Believable is the goal, not a physics simulation. If the cloth clearly hangs from the shoulders and bends at the joints, the drawing works."
+    }
+   ]
+  },
+  {
+   "id": "heads",
+   "name": "Heads",
+   "blurb": "The head as a form you can turn in any direction, then planes, light and likeness.",
+   "units": [
+    {
+     "id": "head-1",
+     "title": "Ball and plane",
+     "level": 1,
+     "goal": "Build the head from a ball with flat sides and a jaw. Construction lines and skull landmarks show which way the head faces.",
+     "why": "A face is hard to draw as a flat list of features. Building the skull as a ball with flat side planes gives the features a solid surface to wrap around at any angle.",
+     "diagram": {
+      "title": "Ball, sliced side plane and facial thirds",
+      "caption": "Curve the center line and brow line around the sphere, slice a flat oval off the side, and divide the face into thirds."
+     },
+     "steps": [
+      "Draw a ball for the cranium.",
+      "Slice a flat oval off the side of the ball for the temple and side plane.",
+      "Curve the center line down the front to show which way the head turns.",
+      "Add the brow line across it, then drop the jaw and chin.",
+      "Divide the face into thirds (hairline to brow, brow to nose, nose to chin) and place the ear behind the jaw line."
+     ],
+     "look": [
+      "The center line shows the turn; the brow line shows the tilt",
+      "The side of the head is flat, like a slice cut off a ball",
+      "The face divides into thirds: hairline to brow, brow to nose, nose to chin",
+      "The ear sits behind the jaw line, roughly between the brow and the bottom of the nose"
+     ],
+     "mistakes": [
+      "Drawing a flat circle with features pasted on top",
+      "A straight center line that doesn't curve around the sphere",
+      "Putting the side plane in the same spot regardless of how far the head turns"
+     ],
+     "ex": [
+      {
+       "title": "10 heads, 1 minute each",
+       "how": "Only the ball, the side plane, the center line and the brow line.",
+       "t": "session",
+       "set": "head-lines",
+       "plan": [
+        [
+         10,
+         60
+        ]
+       ],
+       "id": "head-1a"
+      },
+      {
+       "title": "6 heads, 3 minutes each",
+       "how": "Add the jaw, chin, ear placement and the thirds of the face.",
+       "t": "session",
+       "set": "head-lines",
+       "plan": [
+        [
+         6,
+         180
+        ]
+       ],
+       "id": "head-1b"
+      },
+      {
+       "title": "Ten heads from imagination",
+       "how": "Draw the ball and plane head in ten different directions without a reference.",
+       "t": "free",
+       "min": 15,
+       "id": "head-1c"
+      }
+     ],
+     "checks": [
+      "Does the center line curve smoothly around the front of the ball?",
+      "Are the three facial thirds roughly balanced?",
+      "Does the ear sit between the brow line and the base of the nose?"
+     ],
+     "expect": "Your heads will look like simple mannequins for a while. That's the construction working: likeness comes later, once the form holds up."
+    },
+    {
+     "id": "head-2",
+     "title": "Tilts and turns",
+     "level": 2,
+     "goal": "Read turning, tilting and tipping at a glance, without construction lines to help.",
+     "why": "Reading how a head turns, tilts up or down, and tips sideways decides where every feature sits. Practicing quick reads makes every later portrait faster and more solid.",
+     "steps": [
+      "Find the center line of the face first to lock in the turn.",
+      "Find the brow line and notice whether it curves up (looking up) or down (looking down).",
+      "Check how much of the far cheek and eye is visible; foreshortening narrows the far side.",
+      "Check the ear height: it drops below the brow when looking up and rises above it when looking down."
+     ],
+     "look": [
+      "Find the center line and brow line first, curving them around the skull",
+      "A head tilted up shows the underside of the jaw and nose; tilted down, more of the cranium",
+      "The far eye and cheek narrow in foreshortening as the head turns away",
+      "The ear drops lower than the brow when the head tilts up, and rises when it tilts down"
+     ],
+     "mistakes": [
+      "Drifting back to a straight-on view out of habit",
+      "Drawing both eyes the same width on a turned head",
+      "Forgetting to show the underside of the jaw and nose when the head tilts up"
+     ],
+     "ex": [
+      {
+       "title": "15 heads, 30 seconds each",
+       "how": "Only the center line, the brow line and the side plane.",
+       "t": "session",
+       "set": "head-forms",
+       "plan": [
+        [
+         15,
+         30
+        ]
+       ],
+       "id": "head-2a"
+      },
+      {
+       "title": "8 heads, 2 minutes each",
+       "how": "Full construction and major planes on each head.",
+       "t": "session",
+       "set": "head-forms",
+       "plan": [
+        [
+         8,
+         120
+        ]
+       ],
+       "id": "head-2b"
+      },
+      {
+       "title": "One head, checked",
+       "how": "Draw one head for 15 minutes, then check the angles in Compare.",
+       "t": "studio",
+       "set": "head-forms",
+       "min": 15,
+       "id": "head-2c"
+      }
+     ],
+     "checks": [
+      "Is the far eye clearly narrower than the near eye on turned heads?",
+      "Does the brow line curve with the tilt instead of staying straight?",
+      "Does the ear position match whether the head tilts up or down?"
+     ],
+     "expect": "Some angles are hard to read in 30 seconds. Commit to a bold guess and move on: rapid guesses sharpen your eye faster than hesitant erasing."
+    },
+    {
+     "id": "head-3",
+     "title": "Light on the head",
+     "level": 3,
+     "goal": "See the head as light and shadow shapes. Group the shadows into one flat tone first, then control your edges.",
+     "why": "Light reveals the planes of the skull. Grouping the shadow side into one unified shape is faster and reads more solidly than shading each feature separately.",
+     "steps": [
+      "Lightly construct the head and its major planes (front, side, under-planes).",
+      "Trace the terminator where the light turns into shadow across the brow, nose, cheek and jaw.",
+      "Fill the entire shadow family with one flat, unified tone.",
+      "Add the darkest occlusion accents inside the shadow: upper eye sockets, nostrils, under the lower lip.",
+      "Keep turning edges soft on the cheek and forehead, and sharpen the cast shadow under the nose."
+     ],
+     "look": [
+      "Find the terminator where the brow, cheekbone and nose turn away from the light",
+      "Keep everything in shadow one unified value until the end",
+      "Soft edges on rounded turning planes (cheek, forehead); sharper edges on cast shadows (under the nose and brow)"
+     ],
+     "mistakes": [
+      "Shading the eyes, nose and mouth separately so the big shadow shape breaks apart",
+      "Making reflected light on the jaw as bright as the lit cheek",
+      "Over-working details on the light side until the form flattens"
+     ],
+     "ex": [
+      {
+       "title": "6 heads, 3 minutes each",
+       "how": "Fill the entire shadow shape with one flat tone.",
+       "t": "session",
+       "set": "head-light",
+       "plan": [
+        [
+         6,
+         180
+        ]
+       ],
+       "gray": true,
+       "id": "head-3a"
+      },
+      {
+       "title": "Three values, then draw",
+       "how": "In the Studio set Values to 3, study the shapes, then draw for 20 minutes.",
+       "t": "studio",
+       "set": "head-light",
+       "min": 20,
+       "values": 3,
+       "id": "head-3b"
+      },
+      {
+       "title": "One lit head, 25 minutes",
+       "how": "A full value study of one head, paying attention to soft versus sharp edges.",
+       "t": "study",
+       "set": "head-light",
+       "min": 25,
+       "id": "head-3c"
+      }
+     ],
+     "checks": [
+      "Squint: does the shadow side read as one connected shape?",
+      "Is the reflected light clearly darker than anything on the light side?",
+      "Are the cast shadows crisper than the soft turning shadow on the cheek?"
+     ],
+     "expect": "One flat shadow shape feels stark at first. Trust it: a clean light-and-shadow split makes the head immediately three-dimensional."
+    },
+    {
+     "id": "head-4",
+     "title": "Portrait studies",
+     "level": 4,
+     "goal": "Use what you know about the planes of the head and facial muscles on real faces by master artists.",
+     "why": "Real faces vary wildly from the average model. Copying master portraits shows how artists preserve solid skull construction while capturing individual character and expression.",
+     "steps": [
+      "Find the tilt and turn of the head and block in the skull construction.",
+      "Wrap the features onto the curved cylinder of the brow, muzzle and jaw.",
+      "Group the shadows into big, calm shapes before looking at small creases.",
+      "Notice how expression pulls around the eyes, brow and mouth, and add detail only where the artist focused."
+     ],
+     "look": [
+      "Construction and big planes first, individual features last",
+      "Features wrap around the curved cylinder of the muzzle and skull",
+      "Notice how expression pulls skin and creases around the eyes, brow and mouth"
+     ],
+     "mistakes": [
+      "Starting with one eye and working outward without construction",
+      "Drawing flat features that don't turn with the angle of the face",
+      "Losing the big shadow pattern in eyelashes, wrinkles or hair strands"
+     ],
+     "ex": [
+      {
+       "title": "8 heads, 2 minutes each",
+       "how": "Ball, side plane, center line and the thirds on each one.",
+       "t": "session",
+       "set": "m-heads",
+       "plan": [
+        [
+         8,
+         120
+        ]
+       ],
+       "id": "head-4a"
+      },
+      {
+       "title": "One copy, 30 minutes",
+       "how": "Copy a portrait carefully, keeping the shadow side unified.",
+       "t": "study",
+       "set": "m-heads",
+       "min": 30,
+       "id": "head-4b"
+      },
+      {
+       "title": "Copy and compare",
+       "how": "Copy a head, then check proportions and tilt in Compare.",
+       "t": "studio",
+       "set": "m-heads",
+       "min": 30,
+       "id": "head-4c"
+      }
+     ],
+     "checks": [
+      "Do the eyes, nose and mouth all sit on the same perspective plane?",
+      "Does the shadow pattern match the original when you squint?",
+      "Did you hold back detail away from the focal area?"
+     ],
+     "expect": "Likeness is subtle and comes late. If the head feels solid, turns the right way, and holds its light pattern, the study succeeded."
+    }
+   ]
+  },
+  {
+   "id": "perspective",
+   "name": "Perspective",
+   "blurb": "Draw forms, spaces, figures and shadows so everything sits convincingly in one world.",
+   "rules": [
+    "The farther away it is, the closer it is to the eye level.",
+    "All parallel lines meet at one point.",
+    "The closer a plane is to the vanishing point, the smaller (more compressed) it gets."
+   ],
+   "units": [
+    {
+     "id": "per-1",
+     "title": "Boxes",
+     "level": 1,
+     "goal": "Find the horizon and vanishing points, then build clean boxes drawn through, using confident single strokes.",
+     "why": "A box is the simplest form with clear front, side and top planes, and almost every object can be built inside one. Drawing boxes cleanly trains you to feel three-dimensional space on a flat page.",
+     "diagram": {
+      "title": "Two-point box and the Y corner",
+      "caption": "All parallel edges converge to the same vanishing point on the horizon. Keep every angle of the nearest Y wider than 90 degrees."
+     },
+     "steps": [
+      "Mark the horizon line at your eye level and place the vanishing points on it.",
+      "Start a freehand box with a Y at the nearest corner, keeping every angle wider than 90 degrees.",
+      "Ghost each line from the shoulder a few times before committing in one clean stroke.",
+      "Draw through every edge, including the hidden back lines, to verify the box sits squarely in space.",
+      "Strengthen the outer silhouette and grounded base edges slightly so the box feels heavy and clear."
+     ],
+     "look": [
+      "The horizon is always at your eye level",
+      "Parallel edges meet at the same vanishing point on the horizon",
+      "Vertical edges stay vertical in one and two point perspective",
+      "Heavier line weight on overlapping edges and where a box touches the ground"
+     ],
+     "mistakes": [
+      "Slow, wobbly lines from drawing with your fingers instead of your arm",
+      "Back edges that diverge instead of heading to the same vanishing point as the front edges",
+      "Going over a wrong line three times instead of leaving it and adjusting the next box"
+     ],
+     "ex": [
+      {
+       "title": "12 scenes, 1 minute each",
+       "how": "Mark the horizon and vanishing points only.",
+       "t": "session",
+       "set": "persp-boxes",
+       "plan": [
+        [
+         12,
+         60
+        ]
+       ],
+       "id": "per-1a"
+      },
+      {
+       "title": "6 scenes, 3 minutes each",
+       "how": "Draw each box through, including the hidden back edges.",
+       "t": "session",
+       "set": "persp-boxes",
+       "plan": [
+        [
+         6,
+         180
+        ]
+       ],
+       "id": "per-1b"
+      },
+      {
+       "title": "Six basic forms in space",
+       "how": "Fill a page with boxes, planes, pyramids and wedges from imagination in two point perspective.",
+       "t": "free",
+       "min": 20,
+       "id": "per-1c"
+      },
+      {
+       "title": "Boxes along a path",
+       "how": "Turned boxes from imagination, each one started with a Y.",
+       "t": "free",
+       "min": 20,
+       "steps": [
+        "Draw a long, swooping path across the page, moving your whole arm.",
+        "Start each box with a Y: three edges coming out of the nearest corner. Keep every angle of the Y wider than a right angle.",
+        "Put a small dot where each edge should end, ghost the line a few times, then draw it in one stroke.",
+        "At each back corner, look at all the edges that meet there and choose a point that suits them all. Then connect the dots.",
+        "Make the boxes smaller as the path goes away from you. Keep their depth gentle: very stretched boxes are hard to judge."
+       ],
+       "id": "per-1d"
+      }
+     ],
+     "checks": [
+      "Do parallel edges converge steadily toward the same vanishing point?",
+      "Are your vertical edges truly vertical in one and two point perspective?",
+      "Did you draw each line in one confident stroke rather than sketchy hairs?"
+     ],
+     "expect": "Many of your first boxes will look skewed, and you'll spot it right away. Seeing the error is the exact skill you're building.",
+     "credit": [
+      {
+       "label": "The Y method",
+       "url": "https://drawabox.com/lesson/1/organicperspective/ymethod"
+      },
+      {
+       "label": "Lesson 1: lines, ellipses and boxes",
+       "url": "https://drawabox.com/lesson/1"
+      }
+     ]
+    },
+    {
+     "id": "per-2",
+     "title": "Cylinders and ellipses",
+     "level": 2,
+     "goal": "Draw round and curved forms in space. Ellipses sit inside perspective squares and widen as they move away from the horizon.",
+     "why": "Curved forms are everywhere: limbs, wheels, cups, arches and tree trunks. An ellipse is simply a circle seen in perspective, and its angle tells the viewer which way a round form faces.",
+     "diagram": {
+      "title": "Ellipses open wider away from the horizon",
+      "caption": "The short (minor) axis of every ellipse lines up with the cylinder's center line; ellipses near eye level flatten almost to a line."
+     },
+     "steps": [
+      "Draw the center line (axis) of the cylinder or cone first.",
+      "Draw ellipses across it so the short (minor) axis aligns exactly with that center line.",
+      "Move from your shoulder, looping around each ellipse two or three times in one smooth motion.",
+      "Open the ellipse wider the further it sits above or below the horizon line.",
+      "For precise wheels or arches, draw a perspective square and cross its diagonals to find the true center before fitting the ellipse inside."
+     ],
+     "look": [
+      "The short axis of an ellipse always aligns with the cylinder's center line",
+      "Ellipses near the horizon are thin; further above or below, they open wider",
+      "Draw an X across a perspective square to find its true perspective center for a wheel or arch",
+      "Ellipses are smooth loops with no pointed corners at the ends"
+     ],
+     "mistakes": [
+      "Pinching pointed corners at the ends of ellipses",
+      "Tilting the ellipse's minor axis away from the cylinder's center line",
+      "Drawing from the wrist so one side of the curve flattens out"
+     ],
+     "ex": [
+      {
+       "title": "10 scenes, 1 minute each",
+       "how": "Center lines and ellipses only.",
+       "t": "session",
+       "set": "persp-cyl",
+       "plan": [
+        [
+         10,
+         60
+        ]
+       ],
+       "id": "per-2a"
+      },
+      {
+       "title": "6 scenes, 3 minutes each",
+       "how": "Full cylinders and cones, drawn through.",
+       "t": "session",
+       "set": "persp-cyl",
+       "plan": [
+        [
+         6,
+         180
+        ]
+       ],
+       "id": "per-2b"
+      },
+      {
+       "title": "Ellipse and cone drill",
+       "how": "Three rows of ellipses getting thinner toward a horizon line, then turn six of them into cylinders and cones from the shoulder.",
+       "t": "free",
+       "min": 15,
+       "id": "per-2c"
+      }
+     ],
+     "checks": [
+      "Does the short axis of every ellipse line up with the cylinder's center line?",
+      "Are ellipses closer to the horizon noticeably thinner than ones further away?",
+      "Are the ends of your ellipses rounded rather than football-pointed?"
+     ],
+     "expect": "Even, confident ellipses take mileage. Wobbly ones on your first pages are normal: keep looping from the shoulder rather than tracing slowly.",
+     "credit": [
+      {
+       "label": "Ellipses",
+       "url": "https://drawabox.com/lesson/1/5"
+      },
+      {
+       "label": "Drawing from the shoulder",
+       "url": "https://drawabox.com/lesson/1/2"
+      }
+     ]
+    },
+    {
+     "id": "per-3",
+     "title": "Rooms and streets",
+     "level": 3,
+     "goal": "Build whole spaces with shared vanishing points, evenly spaced bays, and inclined planes like stairs and roofs.",
+     "why": "A room or street feels believable when every wall, floor tile, window and staircase shares one horizon. Learning to divide planes and tilt ramps lets you build whole worlds accurately.",
+     "diagram": {
+      "title": "Dividing and multiplying planes with diagonals",
+      "caption": "Cross an X from corner to corner of any perspective wall to find its true perspective center, then repeat evenly in depth."
+     },
+     "steps": [
+      "Establish the horizon line and place your vanishing points wide enough to avoid harsh distortion.",
+      "Block in the biggest planes first: floor, ceiling, walls and street.",
+      "To space windows, tiles or pillars evenly in depth, draw an X from corner to corner of a wall plane to find its perspective center, then repeat.",
+      "For stairs, ramps or pitched roofs, send their angled edges to a separate vanishing point directly above or below the horizon.",
+      "Place furniture and props as boxes anchored firmly on the floor plane before adding details."
+     ],
+     "look": [
+      "Start with the horizon and the biggest planes: floor, walls and street",
+      "Use an X through a wall plane to find its center and divide or repeat windows and tiles evenly in depth",
+      "Inclined planes (ramps, stairs, pitched roofs) aim at their own vanishing point directly above or below the horizon"
+     ],
+     "mistakes": [
+      "Starting with small props or windows before the room's main planes agree",
+      "Spacing repeated windows equally on the page instead of compressing them toward the vanishing point",
+      "Drawing objects that float because their footprint wasn't placed on the floor"
+     ],
+     "ex": [
+      {
+       "title": "6 scenes, 2 minutes each",
+       "how": "Horizon, vanishing points and the biggest planes.",
+       "t": "session",
+       "set": "persp-scenes",
+       "plan": [
+        [
+         6,
+         120
+        ]
+       ],
+       "id": "per-3a"
+      },
+      {
+       "title": "3 scenes, 10 minutes each",
+       "how": "A full line drawing of each space, using diagonals to space repeated windows or pillars.",
+       "t": "session",
+       "set": "persp-scenes",
+       "plan": [
+        [
+         3,
+         600
+        ]
+       ],
+       "id": "per-3b"
+      },
+      {
+       "title": "One scene, checked",
+       "how": "Draw a scene for 20 minutes, then check your vanishing lines in Compare.",
+       "t": "studio",
+       "set": "persp-scenes",
+       "min": 20,
+       "id": "per-3c"
+      }
+     ],
+     "checks": [
+      "Do all doors, windows and floor lines obey the same horizon?",
+      "Do repeated elements get narrower as they recede into depth?",
+      "Does every object's base sit cleanly on the floor plane?"
+     ],
+     "expect": "Whole spaces have many lines that can drift. If the horizon, floor plane and major walls agree, the scene will hold together."
+    },
+    {
+     "id": "per-4",
+     "title": "Real places",
+     "level": 4,
+     "goal": "Find perspective in real streets, where buildings rotate to different angles and terrain slopes up and down.",
+     "why": "Real streets rarely line up on a neat grid. Finding the hidden horizon and spotting buildings turned at different angles is what unlocks drawing on location and from photos.",
+     "steps": [
+      "Find the horizon first — look for eye-level horizontals or where receding rooflines and curbs meet.",
+      "Block in the largest buildings and the road as simple boxes.",
+      "When a building turns along a curved street, give it its own pair of vanishing points along the same horizon.",
+      "Simplify cars, trees and streetlamps into basic boxes and cylinders before adding windows and signs."
+     ],
+     "look": [
+      "Find the horizon first, even if it is hidden behind buildings",
+      "Buildings angled differently get their own vanishing points along the same horizon",
+      "Simplify trees, cars and street furniture into basic boxes and cylinders first"
+     ],
+     "mistakes": [
+      "Forcing every building to share the same two vanishing points",
+      "Drawing individual windows and bricks before the big boxes sit right",
+      "Placing the horizon at the wrong eye level for the camera"
+     ],
+     "ex": [
+      {
+       "title": "6 places, 2 minutes each",
+       "how": "Horizon and the main boxes of each street. Uses your Places board.",
+       "t": "board",
+       "board": "places",
+       "plan": [
+        [
+         6,
+         120
+        ]
+       ],
+       "id": "per-4a"
+      },
+      {
+       "title": "2 places, 15 minutes each",
+       "how": "A full drawing of one street.",
+       "t": "board",
+       "board": "places",
+       "plan": [
+        [
+         2,
+         900
+        ]
+       ],
+       "id": "per-4b"
+      },
+      {
+       "title": "Invent a street",
+       "how": "Use what you drew to design a street of your own, including at least one angled building or slope.",
+       "t": "free",
+       "min": 30,
+       "id": "per-4c"
+      }
+     ],
+     "checks": [
+      "Does your horizon match the camera's eye level?",
+      "Do angled buildings still aim at vanishing points on that same horizon?",
+      "Did you simplify the big masses before drawing windows and signs?"
+     ],
+     "expect": "Real places are crooked and irregular, so your drawings don't need ruler perfection. Aim for a street that feels grounded and coherent."
+    },
+    {
+     "id": "per-5",
+     "title": "Shadows and figures in space",
+     "level": 5,
+     "goal": "Scale people accurately across a scene using the horizon, and plot cast shadows from a single light source.",
+     "why": "Empty rooms feel like architecture; adding people at the right scale and grounding them with cast shadows turns a perspective grid into a living scene.",
+     "diagram": {
+      "title": "Eye-level scaling and cast shadow construction",
+      "caption": "Standing people of the same height share the horizon line. Drop a vertical from the light to find the shadow vanishing point."
+     },
+     "steps": [
+      "Set your horizon line first. Every standing person of the same height on level ground has their eyes on that horizon, whether close up or far away.",
+      "Sketch each figure's footprint on the ground plane, then build upward to the horizon so scale stays automatic.",
+      "Choose your light source position, then drop a straight vertical line from the light to the ground (or horizon, for sunlight) to find the shadow vanishing point.",
+      "Draw rays from the shadow vanishing point through the base of an object, and rays from the light through its top corners: where they cross is the shadow's edge.",
+      "When a cast shadow hits a wall or curb, bend it up along that surface's plane."
+     ],
+     "look": [
+      "The \"170 cm ruler\" trick: if your eye level is 170 cm high, every standing person, wall or sign that touches the horizon line is 170 cm tall at that exact depth, near or far",
+      "Shifting your camera height (standing, sitting, lying down) moves the horizon line down and makes everything above it tower upward",
+      "To plot a cast shadow, drop a vertical line from the light source to the ground to find its shadow vanishing point",
+      "Cast shadows follow the surface they fall on: flat on the ground, then bending straight up a wall"
+     ],
+     "mistakes": [
+      "Guessing figure sizes so distant people look like giants or dolls",
+      "Drawing cast shadows pointing in different directions from the same light",
+      "Letting a shadow ignore a wall or step instead of climbing up it"
+     ],
+     "ex": [
+      {
+       "title": "6 scenes with figures, 3 minutes each",
+       "how": "Block in the room or street, then place three standing figures at different depths using the horizon line.",
+       "t": "session",
+       "set": "persp-scenes",
+       "plan": [
+        [
+         6,
+         180
+        ]
+       ],
+       "id": "per-5a"
+      },
+      {
+       "title": "5 master scenes, 4 minutes each",
+       "how": "Find the horizon line through the figures and trace the direction of the cast shadows.",
+       "t": "session",
+       "set": "m-composition",
+       "plan": [
+        [
+         5,
+         240
+        ]
+       ],
+       "id": "per-5b"
+      },
+      {
+       "title": "Figures and cast shadows from imagination",
+       "how": "Draw a simple street or plaza with five standing figures from near to far, all casting shadows from one light source.",
+       "t": "free",
+       "min": 25,
+       "id": "per-5c"
+      }
+     ],
+     "checks": [
+      "Do standing figures of similar height line up along the horizon line?",
+      "Do all cast shadows radiate consistently from one light direction?",
+      "Are shadows darkest right where feet and objects touch the ground?"
+     ],
+     "expect": "Constructing shadows feels geometric at first, but once you do a few by eye, your intuition for grounding figures in light jumps ahead."
+    }
+   ]
+  },
+  {
+   "id": "value",
+   "name": "Light & value",
+   "blurb": "How light falls on form, value poster studies, and controlling edges.",
+   "units": [
+    {
+     "id": "val-1",
+     "title": "Light on simple forms",
+     "level": 1,
+     "goal": "Learn the anatomy of light and shadow on simple forms: light, halftone, terminator, core shadow, reflected light, occlusion and cast shadow.",
+     "why": "Light follows predictable rules. Seeing light, halftone, terminator, reflected light, occlusion and cast shadow clearly on simple solids makes them easy to recognize on heads and figures.",
+     "diagram": {
+      "title": "Anatomy of light on a form",
+      "caption": "Keep the entire shadow family (core shadow, reflected light, occlusion) darker than the light family."
+     },
+     "steps": [
+      "Identify the single light direction first.",
+      "Draw the terminator line that divides the form into two clear families: light and shadow.",
+      "Map the cast shadow on the ground, darkest right where the object touches the surface (occlusion).",
+      "Fill the shadow family with one flat tone, then softly lift the reflected light inside the shadow while keeping it darker than the light side.",
+      "Turn the light side smoothly through halftones up to the highlight."
+     ],
+     "look": [
+      "Separate the whole form into two families first: the light family and the shadow family",
+      "The terminator (core shadow) is where the form turns away from the light",
+      "Occlusion shadows are the darkest crevices where almost no light can reach",
+      "Reflected light lifts the shadow slightly, but always stays darker than the darkest halftone"
+     ],
+     "mistakes": [
+      "Making reflected light as bright as the light side, which destroys the form",
+      "Drawing a cast shadow that contradicts the light direction",
+      "Over-blending gradients before the light and shadow shapes are accurate"
+     ],
+     "ex": [
+      {
+       "title": "10 forms, 1 minute each",
+       "how": "Draw only the two-value shape separating light from shadow.",
+       "t": "session",
+       "set": "forms-light",
+       "plan": [
+        [
+         10,
+         60
+        ]
+       ],
+       "id": "val-1a"
+      },
+      {
+       "title": "6 forms, 5 minutes each",
+       "how": "Show light, halftone, core shadow, reflected light, occlusion and cast shadow.",
+       "t": "session",
+       "set": "forms-light",
+       "plan": [
+        [
+         6,
+         300
+        ]
+       ],
+       "id": "val-1b"
+      }
+     ],
+     "checks": [
+      "Is every tone in the shadow family darker than every halftone on the light side?",
+      "Is the core shadow (terminator) darker than the reflected light behind it?",
+      "Is the cast shadow sharpest and darkest right at the contact point?"
+     ],
+     "expect": "Your first shadow shapes may feel stark or uneven. Nail the separation between light and shadow first: smooth modeling comes after."
+    },
+    {
+     "id": "val-2",
+     "title": "Three values",
+     "level": 2,
+     "goal": "Make fast value poster studies that compress a whole scene into three clear, flat values.",
+     "why": "A three-value poster study strips away detail so you can test whether your big light, middle and dark shapes carry the picture from across the room.",
+     "steps": [
+      "Squint until small textures disappear and only broad value masses remain.",
+      "Assign every shape to one of three flat values: light, middle or dark.",
+      "Merge touching darks into larger, simpler shapes instead of outlining every object.",
+      "Fill each shape cleanly with one flat tone. Resist all blending."
+     ],
+     "look": [
+      "Squint until small details vanish and only big light, middle and dark shapes remain",
+      "A dark object in direct light can read the same value as a light object in shadow",
+      "Group touching darks into one connected shape so the pattern carries from across the room"
+     ],
+     "mistakes": [
+      "Slipping into five or six values so the big pattern breaks up",
+      "Painting an object's local color instead of how light actually hits it",
+      "Blending edges before the three value shapes read clearly"
+     ],
+     "ex": [
+      {
+       "title": "Three-value poster study in Studio",
+       "how": "Set Values to 3, study the big shapes, then draw them flat with no blending.",
+       "t": "studio",
+       "set": "still-life",
+       "min": 15,
+       "values": 3,
+       "id": "val-2a"
+      },
+      {
+       "title": "6 still lifes, 3 minutes each",
+       "how": "Three flat values, no blending.",
+       "t": "session",
+       "set": "still-life",
+       "plan": [
+        [
+         6,
+         180
+        ]
+       ],
+       "gray": true,
+       "id": "val-2b"
+      },
+      {
+       "title": "6 master drawings, 3 minutes each",
+       "how": "Find the three value groups in each one.",
+       "t": "session",
+       "set": "m-values",
+       "plan": [
+        [
+         6,
+         180
+        ]
+       ],
+       "id": "val-2c"
+      }
+     ],
+     "checks": [
+      "When you step back, does the drawing read clearly in three flat shapes?",
+      "Did you resist blending or adding extra intermediate tones?",
+      "Did you connect neighboring darks into bigger shapes?"
+     ],
+     "expect": "Flat poster studies look blunt up close, and that's the point. Step back six feet: clear value groups are the skeleton of every strong painting."
+    },
+    {
+     "id": "val-3",
+     "title": "Full range and edges",
+     "level": 3,
+     "goal": "Build a full tonal range inside your value groups while using sharp, soft and lost edges with intention.",
+     "why": "Once your three value groups hold together, expanding to a full tonal range and varying your edges gives forms weight, atmosphere and a clear focal point.",
+     "diagram": {
+      "title": "Three edges to control focus",
+      "caption": "Sharp edges pull the eye, soft edges turn a rounded form, and lost edges let shadows merge calmly into the dark."
+     },
+     "steps": [
+      "Block in the three main value groups first as a tonal underpainting.",
+      "Add subtle variation inside each group without crossing the boundary between light and shadow.",
+      "Place sharp, high-contrast edges at your focal point and on close cast shadows.",
+      "Soften edges where a rounded form turns gently, and let dark shadows dissolve into dark backgrounds (lost edges)."
+     ],
+     "look": [
+      "Lay in the three value groups first, then add subtle halftones inside each group",
+      "Use sharp, high-contrast edges at the focal point and where cast shadows begin",
+      "Use soft edges where a form turns gently, and lost edges where shadow merges into a dark background"
+     ],
+     "mistakes": [
+      "Letting reflected light inside the shadow climb into the light family",
+      "Making every edge equally crisp, like paper cutouts",
+      "Using your darkest dark everywhere instead of saving it for key accents"
+     ],
+     "ex": [
+      {
+       "title": "One still life, 30 minutes",
+       "how": "A full value drawing with deliberate sharp, soft and lost edges.",
+       "t": "study",
+       "set": "still-life",
+       "min": 30,
+       "id": "val-3a"
+      },
+      {
+       "title": "One master copy, 30 minutes",
+       "how": "Copy a value drawing, noting where edges sharpen and where they dissolve.",
+       "t": "study",
+       "set": "m-values",
+       "min": 30,
+       "id": "val-3b"
+      },
+      {
+       "title": "Draw, then compare",
+       "how": "A 30-minute value drawing, checked in Compare with Pencil view.",
+       "t": "studio",
+       "set": "still-life",
+       "min": 30,
+       "id": "val-3c"
+      }
+     ],
+     "checks": [
+      "Can you point to at least one sharp edge, one soft edge and one lost edge?",
+      "Do the big value groups still read clearly when you squint?",
+      "Are your brightest highlight and darkest accent saved for small areas?"
+     ],
+     "expect": "Long value drawings test patience. Whenever the drawing starts to look muddy, squint, check your three groups, and re-simplify."
+    },
+    {
+     "id": "val-4",
+     "title": "Master value studies",
+     "level": 4,
+     "goal": "Copy masters of tone and see how few values and how much edge variety they used.",
+     "why": "Masters of tone often used far fewer values and much softer transitions than you expect. Copying them slowly trains your eye to see value economy and edge choreography.",
+     "steps": [
+      "Squint at the original and count its main value groups before making a mark.",
+      "Block in the big light and dark pattern cleanly.",
+      "Map where the artist sharpened edges to pull your eye and where they let edges disappear.",
+      "Build up the full tonal range gradually, stepping back often to compare your pattern with the original."
+     ],
+     "look": [
+      "Count the main values: often there are fewer than you think",
+      "Reserve your brightest light and darkest dark for small accents near the focus",
+      "Squint at your copy and the original side by side to compare the overall pattern"
+     ],
+     "mistakes": [
+      "Copying surface details before the big tonal pattern matches",
+      "Drawing every contour equally sharp",
+      "Pushing the whole drawing darker than the original out of habit"
+     ],
+     "ex": [
+      {
+       "title": "One copy, 45 minutes",
+       "how": "A careful tonal copy of a master value drawing.",
+       "t": "study",
+       "set": "m-values",
+       "min": 45,
+       "id": "val-4a"
+      },
+      {
+       "title": "Copy and compare",
+       "how": "Copy for 45 minutes, then lay your copy over it in Compare.",
+       "t": "studio",
+       "set": "m-values",
+       "min": 45,
+       "id": "val-4b"
+      }
+     ],
+     "checks": [
+      "Do your value groups match the original when viewed from a few steps back?",
+      "Did you preserve the artist's lost and soft edges?",
+      "Is your darkest dark placed only where the original has it?"
+     ],
+     "expect": "A careful copy feels slow, and pausing to squint and compare is where most of the learning happens."
+    }
+   ]
+  },
+  {
+   "id": "color",
+   "name": "Color & light",
+   "blurb": "Warm and cool temperature, the four questions of color, and master palettes.",
+   "units": [
+    {
+     "id": "col-1",
+     "title": "Warm light, cool shadow",
+     "level": 1,
+     "goal": "See color temperature: warm light creates cool shadows, and cool light creates warm shadows.",
+     "why": "Color temperature makes light feel physical. Warm light casts cool shadows and cool light casts warm shadows; seeing that contrast is the bridge from coloring objects to painting light.",
+     "steps": [
+      "Identify the temperature of the light source first (warm sunlight or lamp vs. cool north sky).",
+      "Mix one clear color for the light side.",
+      "Mix a contrasting temperature for the shadow side: cooler if the light is warm, warmer if the light is cool.",
+      "When a color looks too loud, mute it with a touch of its opposite on the wheel rather than black.",
+      "Check that both sides still hold the right light-versus-dark value."
+     ],
+     "look": [
+      "Compare the light side and the shadow side of the same object side by side",
+      "Cast shadows pick up color from the sky or nearby bounced surfaces",
+      "Neutralize a color with a touch of its complement rather than dulling everything with black"
+     ],
+     "mistakes": [
+      "Mixing a shadow by simply adding black to the light color",
+      "Accidentally changing the value when you only meant to shift the temperature",
+      "Using too many unrelated colors in a short study"
+     ],
+     "ex": [
+      {
+       "title": "6 scenes, 5 minutes each",
+       "how": "Two colors only: one warm, one cool, keeping values clear.",
+       "t": "session",
+       "set": "color-forms",
+       "plan": [
+        [
+         6,
+         300
+        ]
+       ],
+       "id": "col-1a"
+      },
+      {
+       "title": "One scene, 20 minutes",
+       "how": "A full color study focused on temperature shifts across the terminator.",
+       "t": "study",
+       "set": "color-forms",
+       "min": 20,
+       "id": "col-1b"
+      },
+      {
+       "title": "Find warm and cool",
+       "how": "In the color wheel, click the warm slices, then the cool ones, to see where each sits. Then paint a two-color study.",
+       "t": "studio",
+       "set": "color-forms",
+       "min": 15,
+       "colors": true,
+       "id": "col-1c"
+      }
+     ],
+     "checks": [
+      "Does the shadow side clearly shift in temperature from the light side?",
+      "Did you keep the light/shadow value separation intact?",
+      "Did you use muted neutrals so the clean color notes sing?"
+     ],
+     "expect": "Temperature differences look subtle at first. Compare two neighboring areas directly — \"is this warmer or cooler than the spot next to it?\" — and the shift jumps out."
+    },
+    {
+     "id": "col-2",
+     "title": "Value and the four questions",
+     "level": 2,
+     "goal": "Judge every color by four questions in order: value, hue, chroma and temperature. Value always comes first.",
+     "why": "Color only convinces when its value is right. Asking the four questions of color — value, hue, chroma, temperature — turns guesswork into a repeatable habit.",
+     "diagram": {
+      "title": "The four questions of color",
+      "caption": "Before mixing a note, ask in order: Value (light/dark), Hue (family), Chroma (muted/bright) and Temperature (warm/cool)."
+     },
+     "steps": [
+      "Make a quick grayscale study first so you know the exact value structure.",
+      "For each color note, ask the four questions in order: Value (how light/dark)? Hue (which family)? Chroma (how bright/muted)? Temperature (warm/cool)?",
+      "Press G in the viewer to check the reference in grayscale, and check a black-and-white photo of your study.",
+      "If something feels off, fix its value first before reaching for a brighter pigment."
+     ],
+     "look": [
+      "Ask in order: how light or dark (value), what color family (hue), how bright or muted (chroma), warm or cool (temperature)",
+      "A saturated yellow or red can fool your eye about its true value",
+      "Press G in the viewer to check values in grayscale while you paint"
+     ],
+     "mistakes": [
+      "Painting bright yellows or reds too light because their saturation fools your eye",
+      "Chasing the exact hue while the value is wrong",
+      "Skipping the grayscale check to save a few minutes"
+     ],
+     "ex": [
+      {
+       "title": "6 paintings, 3 minutes each",
+       "how": "A grayscale tonal underpainting of each one first.",
+       "t": "session",
+       "set": "m-color",
+       "plan": [
+        [
+         6,
+         180
+        ]
+       ],
+       "gray": true,
+       "id": "col-2a"
+      },
+      {
+       "title": "Same painting in color",
+       "how": "Paint one in color using the four questions, then compare both versions in grayscale.",
+       "t": "study",
+       "set": "m-color",
+       "min": 20,
+       "id": "col-2b"
+      }
+     ],
+     "checks": [
+      "Does a black-and-white check of your painting still read clearly?",
+      "Did you consciously decide chroma (muted vs. bright) instead of using tube color everywhere?",
+      "Are high-chroma notes reserved for the focal area?"
+     ],
+     "expect": "Your early color studies may look quieter than the original. Nail the values and muted chroma first: vivid color only works when it sits in the right value."
+    },
+    {
+     "id": "col-3",
+     "title": "Landscape color",
+     "level": 3,
+     "goal": "Use the light of the sky and the air between you and the distance to push planes back in space.",
+     "why": "Outdoor light is shaped by two sources — the warm sun and the cool sky — plus layers of air that soften and cool distant planes.",
+     "steps": [
+      "Establish the value and color of the sky first; it sets the key for the whole landscape.",
+      "Push distant hills and trees lighter, cooler, lower in chroma and softer in edge.",
+      "Bring foreground shapes forward with warmer notes, stronger chroma and darker darks.",
+      "Look for cool sky blue reflected into outdoor shadows."
+     ],
+     "look": [
+      "Distant shapes get lighter, cooler, lower in chroma and softer in edge",
+      "The sky is usually the lightest value and sets the color of outdoor shadows",
+      "Keep your strongest chroma and darkest darks in the foreground"
+     ],
+     "mistakes": [
+      "Painting distant ridges as dark and saturated as foreground trees",
+      "Making a daylight sky darker than the land beneath it",
+      "Packing sharp, high-contrast detail into the far background"
+     ],
+     "ex": [
+      {
+       "title": "6 landscapes, 5 minutes each",
+       "how": "Small color poster studies of the big shapes.",
+       "t": "session",
+       "set": "m-landscape",
+       "plan": [
+        [
+         6,
+         300
+        ]
+       ],
+       "id": "col-3a"
+      },
+      {
+       "title": "One landscape, 30 minutes",
+       "how": "A color copy focused on atmospheric shifts from front to back.",
+       "t": "study",
+       "set": "m-landscape",
+       "min": 30,
+       "id": "col-3b"
+      }
+     ],
+     "checks": [
+      "Is the sky lighter than the land planes in daylight?",
+      "Do chroma and contrast steadily drop as planes recede?",
+      "Do outdoor shadows pick up the cool light of the sky?"
+     ],
+     "expect": "Quick landscape studies can feel loose. Aim for three or four honest color planes that establish real depth rather than finished foliage."
+    },
+    {
+     "id": "col-4",
+     "title": "Master color copies",
+     "level": 4,
+     "goal": "Copy a painting to learn how limited palettes, muted neutrals and color repeats hold a picture together.",
+     "why": "Copying a master painting slowly shows how a handful of mixed colors — often from a limited palette — can create astonishing richness and unity.",
+     "steps": [
+      "Try starting with a limited palette (white, yellow ochre, red, and black or blue) to see how far earth tones and neutrals reach.",
+      "Block in the big color shapes across the whole canvas before refining any corner.",
+      "Judge every mix against its neighbors on the painting, never against the raw tube.",
+      "Notice which colors echo across the picture to tie foreground, subject and background together."
+     ],
+     "look": [
+      "Start with a limited palette (white, yellow ochre, red, and black or blue) before reaching for extra tubes",
+      "Compare each color with its neighbors on the canvas, not with the paint tube",
+      "Notice which colors repeat across the picture to tie it together"
+     ],
+     "mistakes": [
+      "Squeezing out and using pure tube colors without neutralizing them",
+      "Finishing one object completely before the rest of the canvas is covered",
+      "Matching a hue closely while missing its value"
+     ],
+     "ex": [
+      {
+       "title": "One copy, 45 minutes",
+       "how": "A limited-palette color copy of a still life or interior.",
+       "t": "study",
+       "set": "m-color",
+       "min": 45,
+       "id": "col-4a"
+      },
+      {
+       "title": "Copy and compare",
+       "how": "Copy a landscape, then check shapes and values in Compare.",
+       "t": "studio",
+       "set": "m-landscape",
+       "min": 45,
+       "id": "col-4b"
+      },
+      {
+       "title": "Find the scheme first",
+       "how": "Read the painting in the color wheel: name its scheme and its two main hues. Then copy it using mainly those.",
+       "t": "studio",
+       "set": "m-color",
+       "min": 30,
+       "colors": true,
+       "id": "col-4c"
+      }
+     ],
+     "checks": [
+      "Did you block in the whole painting before adding details?",
+      "Do colors repeat subtly across different parts of the picture?",
+      "Does the copy hold together in grayscale as well as color?"
+     ],
+     "expect": "Your mixes won't match on the first pass. Every adjustment teaches you how pigments behave together."
+    }
+   ]
+  },
+  {
+   "id": "composition",
+   "name": "Composition",
+   "blurb": "Arranging shapes, values, framing and depth into clear pictures.",
+   "units": [
+    {
+     "id": "com-1",
+     "title": "Thumbnails",
+     "level": 1,
+     "goal": "Small, quick tests of a whole picture: choose distance, detail and shape arrangement before committing to a full drawing.",
+     "why": "A thumbnail lets you test a whole picture in two minutes. Choosing distance, detail and big shape placement early prevents spending hours polishing a weak layout.",
+     "steps": [
+      "Draw a small frame first, about the size of a playing card.",
+      "Decide your distance (wide establishing view, medium view, or close-up) before drawing.",
+      "Place only the three to five biggest shapes and check where your eye enters and lands.",
+      "Stop while it's still rough and try a second option instead of adding detail."
+     ],
+     "look": [
+      "Draw the frame first, small, about the size of a playing card",
+      "Decide your distance (wide, medium or close) before placing three to five big shapes",
+      "Notice where your eye enters the frame and where it lands first"
+     ],
+     "mistakes": [
+      "Drawing thumbnails too large so they turn into slow drawings",
+      "Adding small details before the big shapes balance",
+      "Drawing without a border, so you never test how shapes touch the edges"
+     ],
+     "ex": [
+      {
+       "title": "10 paintings, 2 minutes each",
+       "how": "A small thumbnail of the three to five biggest shapes.",
+       "t": "session",
+       "set": "m-composition",
+       "plan": [
+        [
+         10,
+         120
+        ]
+       ],
+       "id": "com-1a"
+      },
+      {
+       "title": "5 paintings, 5 minutes each",
+       "how": "Thumbnails with three flat values.",
+       "t": "session",
+       "set": "m-composition",
+       "plan": [
+        [
+         5,
+         300
+        ]
+       ],
+       "id": "com-1b"
+      }
+     ],
+     "checks": [
+      "Did you draw the frame border before placing any shapes?",
+      "Are there five or fewer big shapes carrying the whole idea?",
+      "Is it obvious where the viewer's eye goes first?"
+     ],
+     "expect": "Thumbnails look cryptic to anyone else. They are thinking tools for you, not tiny finished pictures."
+    },
+    {
+     "id": "com-2",
+     "title": "Light and dark pattern",
+     "level": 2,
+     "goal": "Reduce a picture to two values to see its abstract pattern of light and dark.",
+     "why": "A picture that reads cleanly in pure black and white will read from across a room. Reducing a scene to two values exposes whether the abstract design actually works.",
+     "steps": [
+      "Squint hard at the reference until midtones merge into light or dark.",
+      "Commit every single shape to either pure light or pure dark — no middle gray.",
+      "Link touching darks into big, calm shapes rather than scattered islands.",
+      "Fill the darks flat and check whether the focal point still stands out."
+     ],
+     "look": [
+      "Every shape is either light or dark, with no fence-sitting middle gray",
+      "Strong pictures read clearly at the size of a postage stamp",
+      "Connected darks create calm, sweeping shapes that guide the eye"
+     ],
+     "mistakes": [
+      "Keeping a middle gray because you're unsure which way a shape goes",
+      "Chopping a big shadow into dozens of isolated speckles",
+      "Tracing object outlines instead of reading the light-and-dark pattern"
+     ],
+     "ex": [
+      {
+       "title": "Two values in the Studio",
+       "how": "Set Values to 2, then thumbnail the black-and-white pattern.",
+       "t": "studio",
+       "set": "m-composition",
+       "min": 10,
+       "values": 2,
+       "id": "com-2a"
+      },
+      {
+       "title": "8 landscapes, 2 minutes each",
+       "how": "Two-value thumbnails.",
+       "t": "session",
+       "set": "m-landscape",
+       "plan": [
+        [
+         8,
+         120
+        ]
+       ],
+       "gray": true,
+       "id": "com-2b"
+      }
+     ],
+     "checks": [
+      "Does the thumbnail read clearly when held at arm's length?",
+      "Are the darks grouped into a few strong connected shapes?",
+      "Is the balance between light and dark unequal (e.g., 70/30) rather than a stiff 50/50 split?"
+     ],
+     "expect": "Choosing light or dark for borderline shapes feels awkward at first. Making that decisive call is the exact compositional muscle you're building."
+    },
+    {
+     "id": "com-3",
+     "title": "Find the crop",
+     "level": 3,
+     "goal": "The same scene can make very different pictures. Test crops, framing and lens feel to find the strongest story.",
+     "why": "The same scene holds many different stories depending on how you frame it. Testing crops and lens feel teaches you to design intentionally rather than accept the default view.",
+     "steps": [
+      "Test at least one tall crop and one wide crop of the same scene.",
+      "Place the main subject on a strong third or off-center anchor, then try breaking the rule to compare.",
+      "Notice the lens feel: wide framing pushes depth and drama; tight framing stacks shapes into graphic silhouettes.",
+      "Check the edges of the frame for awkward tangents or cut-off shapes, then draw the strongest crop."
+     ],
+     "look": [
+      "Try a tall crop and a wide crop of the same scene",
+      "Notice how wide framing exaggerates depth and perspective, while tight framing flattens shapes into bold silhouettes",
+      "Leave breathing room in the direction people look or move"
+     ],
+     "mistakes": [
+      "Sticking with the very first crop you try",
+      "Dropping the main subject dead-center out of habit",
+      "Letting a subject's edge barely graze the frame border (tangent)"
+     ],
+     "ex": [
+      {
+       "title": "Three crops, one drawing",
+       "how": "Try three crops with different guides, fix the best one and draw it.",
+       "t": "studio",
+       "set": "m-landscape",
+       "min": 20,
+       "id": "com-3a"
+      },
+      {
+       "title": "Recompose a painting",
+       "how": "Find a new picture inside a painting and draw it.",
+       "t": "studio",
+       "set": "m-composition",
+       "min": 20,
+       "id": "com-3b"
+      }
+     ],
+     "checks": [
+      "Did you compare at least three different crops before drawing?",
+      "Is there breathing room in the direction the subject looks or moves?",
+      "Are the frame edges free of awkward tangents?"
+     ],
+     "expect": "The strongest crop is rarely the first one. Comparing a weak crop against a strong one is how your compositional taste sharpens."
+    },
+    {
+     "id": "com-4",
+     "title": "Film frames",
+     "level": 4,
+     "goal": "Film directors compose every frame to tell a story. Study how camera height, light and set lines guide the viewer.",
+     "why": "Film directors stage camera height, perspective lines and pools of light to direct your eye in a split second. Studying frames reveals visual storytelling at its clearest.",
+     "steps": [
+      "Note the camera's horizon height: low horizon feels heroic or imposing; high horizon feels observant or vulnerable.",
+      "Block in the frame and place the main subject as a simple silhouette.",
+      "Trace the architectural or light lines in the set that point straight to the subject.",
+      "Group what the director left in shadow so the lit focal point pops."
+     ],
+     "look": [
+      "Check the camera height: low horizon makes subjects feel monumental; high horizon reveals layout and space",
+      "Trace the perspective lines in the set that point toward the main subject",
+      "Notice what the director chose to hide in shadow"
+     ],
+     "mistakes": [
+      "Drawing actors' faces in detail while losing the surrounding frame",
+      "Ignoring how walls, roads or shadows lead the eye",
+      "Leaving out the large dark areas that frame the light"
+     ],
+     "ex": [
+      {
+       "title": "8 frames, 2 minutes each",
+       "how": "Thumbnails of film frames. Uses your Film scenes board.",
+       "t": "board",
+       "board": "film",
+       "plan": [
+        [
+         8,
+         120
+        ]
+       ],
+       "id": "com-4a"
+      },
+      {
+       "title": "Design your own frame",
+       "how": "Three thumbnails testing different camera heights, then one finished drawing.",
+       "t": "free",
+       "min": 30,
+       "id": "com-4b"
+      }
+     ],
+     "checks": [
+      "Can you see the camera's horizon height in your thumbnail?",
+      "Do lines in the set clearly guide the eye toward the main subject?",
+      "Did you keep the dark areas large and simple?"
+     ],
+     "expect": "Film frames are packed with props and extras. Strip them back to horizon, big darks and leading lines — that's where the staging lives."
+    }
+   ]
+  },
+  {
+   "id": "animals",
+   "name": "Animals",
+   "blurb": "Gesture, comparative anatomy, movement and character of animals.",
+   "units": [
+    {
+     "id": "ani-1",
+     "title": "Animal gesture",
+     "level": 1,
+     "goal": "Catch the life and weight of an animal fast: watch for momentary pauses and small signs of life.",
+     "why": "Living animals rarely hold a pose for more than half a minute. Catching the sweep of the spine, momentary pauses and tiny signs of life is the foundation of animal drawing.",
+     "steps": [
+      "Find the spine first: one curved line from skull to tail.",
+      "Watch for momentary pauses (watching, listening, feeding, resting) and plant where the feet bear weight.",
+      "Catch involuntary life cues — the angle of an ear, tension in the neck, flick of a tail — so the animal feels alive.",
+      "Drop the rib cage and pelvis onto the spine as two simple masses."
+     ],
+     "look": [
+      "Find the sweeping line of the spine first, from nose to tail",
+      "Watch for momentary pauses (watching, listening, feeding, resting) and live cues like ear angle or tail tip",
+      "Four legs: notice which legs carry the weight and where the feet plant on the ground"
+     ],
+     "mistakes": [
+      "Tracing the outer silhouette of fur instead of the body's movement",
+      "Drawing all four legs straight, stiff and equal in length",
+      "Trying to fix a shifted pose on top of the old outline instead of starting a fresh sketch"
+     ],
+     "ex": [
+      {
+       "title": "15 animals, 45 seconds each",
+       "how": "Spine, head tilt and weight-bearing legs only.",
+       "t": "session",
+       "set": "m-animals",
+       "plan": [
+        [
+         15,
+         45
+        ]
+       ],
+       "id": "ani-1a"
+      },
+      {
+       "title": "8 animals, 90 seconds each",
+       "how": "Add the rib cage, pelvis and neck as simple masses.",
+       "t": "session",
+       "set": "m-animals",
+       "plan": [
+        [
+         8,
+         90
+        ]
+       ],
+       "id": "ani-1b"
+      }
+     ],
+     "checks": [
+      "Does the spine curve with the animal's weight instead of sitting rigid?",
+      "Can you tell which legs are planted and which are lifting?",
+      "Did you include a small live cue like ear angle or head tilt?"
+     ],
+     "expect": "Animals look unfamiliar at first because their weight sits on four limbs. Keep your sketches quick and direct: the rhythms click after a few pages."
+    },
+    {
+     "id": "ani-2",
+     "title": "Animal structure",
+     "level": 2,
+     "goal": "Map animal limbs back to human anatomy so you always know which way every joint bends.",
+     "why": "Once you map an animal's joints back to your own skeleton, animal anatomy stops feeling mysterious and you can draw any quadruped from any angle.",
+     "diagram": {
+      "title": "Comparative hind leg: human, dog and horse",
+      "caption": "Animals do not have backward knees. The high backward joint (hock) is a raised heel; dogs walk on their toes and horses on their nails."
+     },
+     "steps": [
+      "Start with the gesture and sweeping spine.",
+      "Place the rib cage as a deep, narrow barrel slung between the two flat shoulder blades.",
+      "Add the tilted pelvis and connect the limbs using human equivalents: front \"knee\" = wrist; back hock = raised heel.",
+      "Notice the stance: dogs and cats walk on their toes (digitigrade), horses and cattle on the tips of their hooves (unguligrade)."
+     ],
+     "look": [
+      "Compare with your own body: a horse's front \"knee\" is a wrist, and the back hock is a raised heel",
+      "Most four-legged animals walk on their toes (dogs, cats) or the tips of their nails (horses, deer)",
+      "The rib cage is deep from top to bottom and narrow from side to side, slung between the shoulder blades"
+     ],
+     "mistakes": [
+      "Mistaking the back heel (hock) for a backward-bending knee",
+      "Drawing a wide, round human-like rib cage instead of a deep, narrow one",
+      "Forgetting that the shoulder blade sits high and angled on the side of the rib cage"
+     ],
+     "ex": [
+      {
+       "title": "6 animals, 5 minutes each",
+       "how": "Build rib cage, pelvis, shoulder blades and leg joints with simple forms.",
+       "t": "session",
+       "set": "m-animals",
+       "plan": [
+        [
+         6,
+         300
+        ]
+       ],
+       "id": "ani-2a"
+      },
+      {
+       "title": "Animals from memory",
+       "how": "Draw three animals from memory, marking the wrist, elbow, knee and heel on each, then check against the references.",
+       "t": "free",
+       "min": 20,
+       "id": "ani-2b"
+      }
+     ],
+     "checks": [
+      "Do the hind legs bend forward at the true knee (stifle) and backward at the heel (hock)?",
+      "Is the rib cage deep from top to bottom rather than shallow?",
+      "Are the shoulder blades anchored cleanly along the sides of the rib cage?"
+     ],
+     "expect": "Animal leg joints confuse everyone at first. Label the wrist, elbow, knee and heel on a few sketches and the pattern sticks for good."
+    },
+    {
+     "id": "ani-3",
+     "title": "Animal studies",
+     "level": 3,
+     "goal": "Longer studies from masters of animal drawing, keeping gesture alive beneath fur, feathers and tone.",
+     "why": "Masters of animal drawing keep energy alive inside finished studies by treating fur, wool and feathers as forms that wrap over muscle and bone.",
+     "steps": [
+      "Start with the gesture and sweeping spine, never the fur.",
+      "Build the rib cage, pelvis, head planes and leg joints solidly.",
+      "Squint to lay in the big light and shadow shapes across the whole animal.",
+      "Add fur or feather texture last, following the directional tracts of the underlying muscles and saving detail for the focal area."
+     ],
+     "look": [
+      "Fur and feathers grow in directional tracts that wrap over the muscles underneath",
+      "Squint to group the big light and shadow shapes before adding any texture",
+      "If a pose shifts, start a fresh sketch rather than patching two positions into one outline"
+     ],
+     "mistakes": [
+      "Drawing individual hairs all over the silhouette",
+      "Letting fur marks ignore the light and shadow forms beneath",
+      "Losing the initial gesture halfway through a longer study"
+     ],
+     "ex": [
+      {
+       "title": "One study, 30 minutes",
+       "how": "A careful copy, building gesture, forms and value groups before fur.",
+       "t": "study",
+       "set": "m-animals",
+       "min": 30,
+       "id": "ani-3a"
+      },
+      {
+       "title": "Copy and compare",
+       "how": "Copy, then check proportions and leg angles in Compare.",
+       "t": "studio",
+       "set": "m-animals",
+       "min": 30,
+       "id": "ani-3b"
+      }
+     ],
+     "checks": [
+      "Does the fur follow the direction of the muscles and turning forms?",
+      "Do the big light and shadow shapes still read when you squint?",
+      "Did you keep texture sparse in the shadows and sharper near the head/focus?"
+     ],
+     "expect": "Long animal studies easily stiffen up. If yours starts looking stuffed, step back and check whether the spine and ear/head tilt still feel alive."
+    },
+    {
+     "id": "ani-4",
+     "title": "Comparative species",
+     "level": 4,
+     "goal": "Compare how different animal families adapt the same skeleton: heavy grazers, agile predators and birds.",
+     "why": "Every vertebrate shares the same basic toolkit — spine, rib cage, pelvis and four limbs — stretched and reshaped for running, stalking, grazing or flying.",
+     "steps": [
+      "Compare the silhouette and proportion ratios first: neck length, leg length and rib-cage depth.",
+      "On grazers (horses, cows), notice the long lower leg bones, high hock and boxy muzzle planes.",
+      "On predators (lions, tigers, dogs), notice the supple lower back, powerful shoulder muscles and compact paws.",
+      "On birds, build the egg-like body around the deep keel of the breastbone, tuck the heel high, and group wing feathers into layered fans."
+     ],
+     "look": [
+      "Compare proportions: long neck and cannon bones in horses vs. flexible spine and retractable claws in big cats",
+      "In birds, notice the large keel of the breastbone, the tucked \"reverse-looking\" heel, and how wing feathers layer like overlapping fans",
+      "Look at how the skull and muzzle planes change the character of each species"
+     ],
+     "mistakes": [
+      "Drawing every quadruped with the same generic dog-like proportions",
+      "Drawing individual bird feathers instead of grouping primary and secondary fans",
+      "Flattening the head into a side-view profile without skull planes"
+     ],
+     "ex": [
+      {
+       "title": "6 side-by-side comparisons, 3 minutes each",
+       "how": "Focus on one contrast per sketch: predator vs. grazer rib cage, head planes or hind-leg angle.",
+       "t": "session",
+       "set": "m-animals",
+       "plan": [
+        [
+         6,
+         180
+        ]
+       ],
+       "id": "ani-4a"
+      },
+      {
+       "title": "Species character study, 30 minutes",
+       "how": "Draw one animal carefully, exaggerating the forms that make its species unmistakable.",
+       "t": "study",
+       "set": "m-animals",
+       "min": 30,
+       "id": "ani-4b"
+      },
+      {
+       "title": "Reinterpret from observation",
+       "how": "Draw two animals you studied today in a new pose (resting, turning or stalking) using their underlying boxes and joints.",
+       "t": "free",
+       "min": 20,
+       "id": "ani-4c"
+      }
+     ],
+     "checks": [
+      "Can you identify the species from your silhouette and proportions alone?",
+      "Did you adapt the rib cage and leg lengths to the animal's locomotion?",
+      "Are feathers or fur grouped into clean overlapping masses?"
+     ],
+     "expect": "Comparing two different species side by side teaches faster than studying one in isolation: the differences make each structure memorable."
+    }
+   ]
+  },
+  {
+   "id": "environments",
+   "name": "Environments",
+   "blurb": "Landscapes and places: big shapes, organic volume, depth and atmosphere.",
+   "units": [
+    {
+     "id": "env-1",
+     "title": "Big shapes",
+     "level": 1,
+     "goal": "Split a landscape into foreground, middle ground and background, and simplify organic forms like trees and hills into clear volumes.",
+     "why": "A landscape with clear foreground, middle ground and background reads instantly. Simplifying organic clutter like trees and rocks into clear 3D volumes prevents drawings from turning into flat texture.",
+     "steps": [
+      "Split the scene into three clear depth planes: foreground, middle ground and background.",
+      "Draw each plane as a clean, overlapping shape so near forms clearly block far ones.",
+      "Simplify trees, bushes and boulders into simple spheres, cylinders and boxes with a light side and a shadow side.",
+      "Assign each depth plane its own distinct value before adding any branches or grass."
+     ],
+     "look": [
+      "Three planes, three distinct values",
+      "Overlapping shapes create immediate depth before any shading",
+      "Treat trees, rocks and clouds as simple 3D volumes with light and shadow sides, not collections of leaves"
+     ],
+     "mistakes": [
+      "Drawing individual leaves, twigs and blades of grass too early",
+      "Giving foreground, middle ground and background the same value",
+      "Missing overlaps so hills and trees sit stacked like stickers"
+     ],
+     "ex": [
+      {
+       "title": "8 landscapes, 3 minutes each",
+       "how": "Foreground, middle ground and background as flat overlapping shapes.",
+       "t": "session",
+       "set": "m-landscape",
+       "plan": [
+        [
+         8,
+         180
+        ]
+       ],
+       "id": "env-1a"
+      },
+      {
+       "title": "Three-plane landscape study",
+       "how": "Simplify the landscape to 3 values in Studio, fix a crop, and paint foreground, middle ground and background as distinct planes.",
+       "t": "studio",
+       "set": "m-landscape",
+       "min": 15,
+       "values": 3,
+       "id": "env-1b"
+      }
+     ],
+     "checks": [
+      "Are foreground, middle ground and background clearly separated in value?",
+      "Do near shapes clearly overlap far ones?",
+      "Do trees and rocks read as lit volumes rather than flat cut-outs?"
+     ],
+     "expect": "Flat planes and blocky trees feel too simple while you draw them, yet that simplicity is what gives a landscape real presence."
+    },
+    {
+     "id": "env-2",
+     "title": "Atmosphere",
+     "level": 2,
+     "goal": "Show distance with value compression, contrast and edge control: shapes lighten and soften as air builds up between you and them.",
+     "why": "The air between you and the horizon acts like a thin veil that lightens darks, softens edges and lowers contrast. Showing that shift is what gives a flat drawing real depth.",
+     "steps": [
+      "Start with your three big depth planes.",
+      "Make distant darks noticeably lighter than foreground darks.",
+      "Keep your sharpest edges, strongest contrast and richest detail in the foreground.",
+      "Soften edges and simplify shapes steadily as they recede toward the horizon."
+     ],
+     "look": [
+      "Darks get lighter and cooler in the distance",
+      "Contrast and sharp edges belong up close; soft edges recede",
+      "Simplify detail as shapes move back toward the horizon"
+     ],
+     "mistakes": [
+      "Placing dark, razor-sharp outlines on distant mountains or buildings",
+      "Putting as much small detail in the background as in the foreground",
+      "Using the same value contrast from front to back"
+     ],
+     "ex": [
+      {
+       "title": "6 landscapes, 5 minutes each",
+       "how": "Value studies that separate near, mid and far depth.",
+       "t": "session",
+       "set": "m-landscape",
+       "plan": [
+        [
+         6,
+         300
+        ]
+       ],
+       "gray": true,
+       "id": "env-2a"
+      },
+      {
+       "title": "One landscape, 30 minutes",
+       "how": "A value study of one landscape focusing on fading contrast and softening edges.",
+       "t": "study",
+       "set": "m-landscape",
+       "min": 30,
+       "id": "env-2b"
+      }
+     ],
+     "checks": [
+      "Are the darkest darks strictly in the foreground?",
+      "Do edges visibly soften in the middle ground and background?",
+      "Does the scene feel like you could walk into it?"
+     ],
+     "expect": "Judging how light to make the distance takes a few tries. Squint at the reference and compare the darkest dark in the distance against the darkest dark up close."
+    },
+    {
+     "id": "env-3",
+     "title": "Your own scene",
+     "level": 3,
+     "goal": "Combine perspective, light, atmosphere and composition to design a believable place of your own.",
+     "why": "Designing a place of your own brings perspective, light, atmosphere and composition together. Starting from real observations and reinterpreting them gives imagined worlds believable weight.",
+     "steps": [
+      "Start from real places you've studied, then choose what to keep, exaggerate or rearrange.",
+      "Lock in one horizon height and one light direction before sketching.",
+      "Make three small thumbnails testing different crops, value patterns and focal points.",
+      "Pick the strongest thumbnail and build the finished drawing from big planes down to focal detail."
+     ],
+     "look": [
+      "Start from real observations, then rearrange or reinterpret them to serve your story",
+      "Decide the horizon height and single light direction before drawing",
+      "Test three small thumbnails before starting the final piece"
+     ],
+     "mistakes": [
+      "Jumping straight into a finished drawing without thumbnails",
+      "Changing the light direction or horizon height halfway through",
+      "Adding equal detail everywhere instead of guiding the eye to one focal area"
+     ],
+     "ex": [
+      {
+       "title": "4 places, 5 minutes each",
+       "how": "Studies of real streets or parks. Uses your Places board.",
+       "t": "board",
+       "board": "places",
+       "plan": [
+        [
+         4,
+         300
+        ]
+       ],
+       "id": "env-3a"
+      },
+      {
+       "title": "Design a scene",
+       "how": "Three thumbnails testing composition and light, then one finished drawing of a scene from imagination.",
+       "t": "free",
+       "min": 45,
+       "id": "env-3b"
+      }
+     ],
+     "checks": [
+      "Did you test at least three thumbnails before starting the final piece?",
+      "Do all perspective planes and cast shadows agree with one horizon and one light?",
+      "Is there one clear focal point with the strongest contrast and sharpest edges?"
+     ],
+     "expect": "Your finished scene won't match the image in your head, and that's normal. Each imagined scene shrinks the gap between what you picture and what you can build."
+    }
+   ]
+  }
+ ],
+ "path": [
+  [
+   "fig-1",
+   "per-1",
+   "val-1"
+  ],
+  [
+   "head-1",
+   "per-2",
+   "com-1"
+  ],
+  [
+   "fig-2",
+   "val-2",
+   "com-2"
+  ],
+  [
+   "head-2",
+   "per-3",
+   "col-1"
+  ],
+  [
+   "fig-3",
+   "ani-1",
+   "val-3"
+  ],
+  [
+   "head-3",
+   "env-1",
+   "col-2"
+  ],
+  [
+   "ani-2",
+   "per-4",
+   "com-3"
+  ],
+  [
+   "fig-4",
+   "per-5",
+   "col-3"
+  ],
+  [
+   "head-4",
+   "env-2",
+   "val-4"
+  ],
+  [
+   "fig-5",
+   "ani-3",
+   "com-4"
+  ],
+  [
+   "env-3",
+   "ani-4",
+   "col-4"
+  ]
+ ]
+}
