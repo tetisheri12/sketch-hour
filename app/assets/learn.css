@@ -126,3 +126,11 @@
 .ln-more-in .ln-method{grid-column:1/-1}
 .ln-rules{margin:0;padding-left:1.3em;display:grid;gap:var(--s1)}
 @media (max-width:760px){.ln-band.two{grid-template-columns:minmax(0,1fr)}.ln-clipbox{max-width:320px;justify-self:center}}
+
+/* finger-sized targets in a unit (SH-08): the exercise tick, the self-check rows and the way back */
+@media (pointer:coarse){
+  .ln-ex input[type="checkbox"]{width:32px;height:32px}
+  .ln-checks label{min-height:44px;align-items:center}
+  .ln-checks input{width:24px;height:24px;margin-top:0}
+  .ln-back{min-height:44px;display:inline-flex;align-items:center}
+}

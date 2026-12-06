@@ -63,7 +63,7 @@ function isTyping(t) {
 let toastT = 0;
 function toast(msg) {
   const t = $('#toast'); t.textContent = msg; t.classList.add('show');
-  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 3600);
+  clearTimeout(toastT); toastT = setTimeout(() => { t.classList.remove('show'); toastT = setTimeout(() => { t.textContent = ''; }, 400); }, 3600);
 }
 function ask(msg, okLabel) {
   return new Promise(res => {
@@ -132,7 +132,14 @@ const byCreated = (a, b) => (a.created || 0) - (b.created || 0);
 // Pinterest boards the visitor added themselves (kept in this browser, refreshed on request).
 function myPinBoards() { return S.boards.filter(isMyPinBoard).sort(byCreated); }
 function boards() { return SYS.concat(S.published, myPinBoards(), S.boards.filter(b => !b.pinterest).sort(byCreated)); }
-function boardName(id) { const b = boards().find(x => x.id === id); return b ? b.name : 'Poses'; }
+function boardName(id) { const b = boards().find(x => x.id === id); return b ? boardLabel(b) : 'Poses'; }
+/* A Pinterest board you added can have the same name as one of Sketch Hour's boards (often it is the same
+   board). The two then need different labels, on screen and for screen readers (SH-04). */
+function boardLabel(b) {
+  if (isMyPinBoard(b) && S.published.some(p => p.name.toLowerCase() === b.name.toLowerCase())) return b.name + ' (your copy)';
+  return b.name;
+}
+function boardKind(b) { return isMyPinBoard(b) ? 'your Pinterest board' : isPinBoard(b) ? "Sketch Hour's Pinterest board" : b.sys ? 'built-in board' : 'your board'; }
 function realRefs(board) {
   const pb = pinBoardOf(board);
   if (pb) { const hid = hiddenPins(board); return hid.size ? pinRefs(pb).filter(r => !hid.has(r.pin)) : pinRefs(pb); }
@@ -190,7 +197,7 @@ const Local = {
       }
       S.boards = await IDB.all('boards');
       const m = await IDB.get('meta', 'state');
-      if (m) S.meta = { log: m.log || [], pins: m.pins || [], learn: Object.assign({ done: {}, secs: {} }, m.learn || {}), hidden: (m.hidden && typeof m.hidden === 'object') ? m.hidden : {} };
+      if (m) S.meta = normMeta(m);
       S.mode = 'local'; setStatus('ok', 'Saved in this browser');
     } catch {
       S.mode = 'memory'; setStatus('warn', 'Not saved · storage blocked here');
@@ -218,12 +225,79 @@ const Local = {
     if (S.mode === 'local') await IDB.put('boards', b);
   },
   async delBoard(id) { S.boards = S.boards.filter(b => b.id !== id); if (S.mode === 'local') await IDB.del('boards', id); },
-  async saveMeta() { if (S.mode === 'local') await IDB.put('meta', { k: 'state', log: S.meta.log.slice(-400), pins: S.meta.pins, learn: S.meta.learn, hidden: S.meta.hidden }); }
+  /* Several tabs can be open at once, each with its own copy of S.meta. Writing that copy whole meant the
+     last tab to save erased what the others had logged. So each tab keeps only what it changed (MetaOps)
+     and merges it into the stored record inside one IndexedDB transaction: log entries are added by id
+     (a retried completion is skipped), checked exercises and hidden pins are set key by key. */
+  saveMeta(ops) {
+    if (S.mode !== 'local') return Promise.resolve(null);
+    return new Promise((res, rej) => {
+      const t = IDB.db.transaction('meta', 'readwrite'), st = t.objectStore('meta');
+      let merged = null;
+      const get = st.get('state');
+      get.onsuccess = () => { merged = mergeMeta(get.result, ops); st.put(Object.assign({ k: 'state' }, merged)); };
+      t.oncomplete = () => res(merged); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error);
+    });
+  },
+  async loadMeta() { return S.mode === 'local' ? normMeta(await IDB.get('meta', 'state')) : null; }
 };
 
 const Store = () => Local;
+function normMeta(m) {
+  m = m || {};
+  const learn = m.learn || {};
+  return {
+    log: Array.isArray(m.log) ? m.log.slice() : [], pins: Array.isArray(m.pins) ? m.pins : [],
+    learn: { done: Object.assign({}, learn.done), secs: Object.assign({}, learn.secs) },
+    hidden: (m.hidden && typeof m.hidden === 'object') ? Object.assign({}, m.hidden) : {}
+  };
+}
+// Older entries have no id: they are told apart by time and content.
+const logKey = e => e.id || `${e.at}|${e.kind}|${e.label}|${e.secs}`;
+/* Changes this tab made that aren't stored yet. */
+let MetaOps = { log: [], done: {}, hidden: {} };
+const noOps = o => !o.log.length && !Object.keys(o.done).length && !Object.keys(o.hidden).length;
+function mergeMeta(stored, ops) {
+  const m = normMeta(stored);
+  const have = new Set(m.log.map(logKey));
+  for (const e of ops.log) {
+    const k = logKey(e); if (have.has(k)) continue;
+    have.add(k); m.log.push(e);
+    if (e.track) m.learn.secs[e.track] = (m.learn.secs[e.track] || 0) + (e.secs || 0);
+  }
+  m.log.sort((a, b) => (a.at || 0) - (b.at || 0));
+  if (m.log.length > 400) m.log = m.log.slice(-400);
+  for (const [id, v] of Object.entries(ops.done)) { if (v) m.learn.done[id] = m.learn.done[id] || v; else delete m.learn.done[id]; }
+  for (const [id, v] of Object.entries(ops.hidden)) { if (v && v.length) m.hidden[id] = v; else delete m.hidden[id]; }
+  return m;
+}
 let metaChain = Promise.resolve();
-function persistMeta() { metaChain = metaChain.then(() => Store().saveMeta()).catch(e => toast(errText(e))); }
+const metaBus = (() => { try { return new BroadcastChannel('sketchhour.meta'); } catch { return null; } })();
+function persistMeta() {
+  metaChain = metaChain.then(async () => {
+    if (noOps(MetaOps)) return;
+    const ops = MetaOps; MetaOps = { log: [], done: {}, hidden: {} };
+    let merged;
+    try { merged = await Store().saveMeta(ops); }
+    catch (e) { // keep them for the next save
+      MetaOps = { log: ops.log.concat(MetaOps.log), done: Object.assign({}, ops.done, MetaOps.done), hidden: Object.assign({}, ops.hidden, MetaOps.hidden) };
+      throw e;
+    }
+    if (!merged) return; // memory mode: S.meta is already up to date
+    S.meta = mergeMeta(merged, MetaOps); // changes made while saving stay on screen until the next save
+    if (metaBus) metaBus.postMessage('meta');
+    renderLog(); if (S.view === 'learn') renderLearn();
+  }).catch(e => toast(errText(e)));
+  return metaChain;
+}
+// Another tab saved: show its entries here too.
+if (metaBus) metaBus.onmessage = () => {
+  metaChain = metaChain.then(async () => {
+    const m = await Store().loadMeta(); if (!m) return;
+    S.meta = mergeMeta(m, MetaOps);
+    renderLog(); if (S.view === 'learn') renderLearn();
+  }).catch(() => {});
+};
 function scheduleUsage() {}
 
 /* ============ Pinterest boards published with the site ============ */
@@ -258,6 +332,7 @@ function setPinHidden(boardId, pinId, hide) {
   if (hide) set.add(pinId); else set.delete(pinId);
   if (!S.meta.hidden) S.meta.hidden = {};
   if (set.size) S.meta.hidden[boardId] = Array.from(set); else delete S.meta.hidden[boardId];
+  MetaOps.hidden[boardId] = set.size ? Array.from(set) : null;
   persistMeta();
 }
 // The page sends no referrer (so Pinterest isn't told which page you're on). The Art Institute of Chicago's
@@ -334,11 +409,37 @@ async function fetchBoard(link) {
     return j;
   } finally { clearTimeout(t); }
 }
+/* Reads a pasted Pinterest link the way the server does (scripts/lib/pinterest-public.js), so obvious
+   mistakes are explained next to the field before anything is sent (SH-05). Returns { key } for a board
+   link, { short: true } for a pin.it link (only the server can open it) or { error }. The key is the same
+   for every way of writing one board's address: www or a country domain, http, a missing slash, ?query. */
+const PIN_NOT_BOARD = new Set(['pin', 'search', 'ideas', 'today', 'settings', 'business', 'login', 'resource']);
+const PIN_SUBPAGES = new Set(['_saved', '_created', 'pins', 'more_ideas', '_tools', 'organize']);
+function parsePinLink(input) {
+  let t = String(input || '').trim();
+  if (!t) return { error: 'Paste the link of a Pinterest board first.' };
+  if (!/^https?:\/\//i.test(t)) t = 'https://' + t;
+  let u; try { u = new URL(t); } catch { return { error: "That doesn't look like a link. Copy the board's address from Pinterest." }; }
+  if (/^(www\.)?pin\.it$/i.test(u.hostname)) return { short: true };
+  if (!/(^|\.)pinterest\.[a-z.]{2,8}$/i.test(u.hostname)) return { error: 'Use a Pinterest board link, like pinterest.com/username/board-name/.' };
+  const parts = u.pathname.split('/').filter(Boolean).map(x => { try { return decodeURIComponent(x); } catch { return x; } });
+  if (parts.length < 2 || PIN_NOT_BOARD.has(parts[0].toLowerCase()) || PIN_SUBPAGES.has(parts[1])) {
+    return { error: 'That is a Pinterest link, but not a board. Open the board on Pinterest and copy its address: pinterest.com/username/board-name/.' };
+  }
+  return { key: 'pin:' + parts[0].toLowerCase() + '/' + parts[1].toLowerCase() };
+}
+function pinKeyOf(b) { const p = b.pinterest && b.pinterest.url ? parsePinLink(b.pinterest.url) : {}; return p.key || (b.pinterest && b.pinterest.key) || ''; }
+// A board already here under this key: one of Sketch Hour's, or one you added.
+function knownPinBoard(key) {
+  if (!key) return null;
+  const mine = myPinBoards().find(b => pinKeyOf(b) === key);
+  return { mine, ours: S.published.find(b => pinKeyOf(b) === key) || null, any: !!mine || S.published.some(b => pinKeyOf(b) === key) };
+}
 /** Fetches a board and saves it (new, or replacing `existing` / the same board added before). */
 async function savePinterestBoard(link, existing) {
   const j = await fetchBoard(link);
-  const key = 'url:' + String(j.board.url || link).toLowerCase();   // the same whichever Pinterest feed answered
-  const prev = existing || myPinBoards().find(b => b.pinterest.key === key);
+  const key = parsePinLink(j.board.url || link).key || ('url:' + String(j.board.url || link).toLowerCase());
+  const prev = existing || myPinBoards().find(b => pinKeyOf(b) === key);
   const b = {
     id: prev ? prev.id : 'pv' + uid(),
     name: String(j.board.name || 'Pinterest board').slice(0, 80),
@@ -353,21 +454,40 @@ async function savePinterestBoard(link, existing) {
   return { board: b, updated: !!prev };
 }
 let pinBusy = false;
-async function submitPinBoard(e) {
-  e.preventDefault();
+// Feedback for the board link lives under the field, not in a toast (SH-05).
+function pinMsg(text, kind, actions) {
+  const m = $('#pinBoardMsg'), inp = $('#pinBoardUrl');
+  m.dataset.kind = kind || ''; m.replaceChildren(...(text ? [h('span', null, text)] : []), ...(actions || []));
+  m.hidden = !text;
+  inp.toggleAttribute('aria-invalid', kind === 'error');
+}
+async function submitPinBoard(e, opts) {
+  if (e) e.preventDefault();
   if (pinBusy) return;
   const inp = $('#pinBoardUrl'), btn = $('#pinBoardGo');
   const link = inp.value.trim();
-  if (!link) { toast('Paste the link of a Pinterest board first.'); inp.focus(); return; }
+  const parsed = parsePinLink(link);
+  if (parsed.error) { pinMsg(parsed.error, 'error'); inp.focus(); return; }
+  await ready;
+  const known = knownPinBoard(parsed.key);
+  if (known && known.any && !(opts && opts.copy)) {
+    // Same board as one already here: open it, or (for one of Sketch Hour's) add your own copy on purpose.
+    const tgt = known.mine || known.ours;
+    const acts = [h('button', { type: 'button', class: 'btn sm', onclick: () => { pinMsg(''); inp.value = ''; viewBoard(tgt.id); } }, 'Open it')];
+    if (known.mine) acts.push(h('button', { type: 'button', class: 'btn sm', onclick: e2 => { pinMsg(''); inp.value = ''; refreshPinBoard(known.mine, e2.currentTarget); } }, 'Refresh it'));
+    else acts.push(h('button', { type: 'button', class: 'btn sm', onclick: () => submitPinBoard(null, { copy: true }) }, 'Add my own copy'));
+    pinMsg(known.mine ? `You added this board already: “${boardLabel(known.mine)}”.` : `This is one of Sketch Hour's boards: “${known.ours.name}”. It's already in your Library.`, 'info', acts);
+    return;
+  }
+  pinMsg('');
   pinBusy = true; btn.disabled = true; btn.textContent = 'Loading…';
   try {
-    await ready;
     const { board, updated } = await savePinterestBoard(link);
     inp.value = '';
     renderAll();
-    toast(updated ? `${board.name} is up to date: ${board.pins.length} pins.` : `Added ${board.name} with ${board.pins.length} pins. It's in your Library.`);
+    toast(updated ? `${boardLabel(board)} is up to date: ${board.pins.length} pins.` : `Added ${boardLabel(board)} with ${board.pins.length} pins. It's in your Library.`);
   } catch (err) {
-    toast(err && err.code ? errText(err) : err.message);
+    pinMsg(err && err.code ? errText(err) : err.message, 'error');
   } finally {
     pinBusy = false; btn.disabled = false; btn.textContent = 'Add board';
   }
@@ -387,7 +507,7 @@ async function removePinBoard(b) {
   if (!ok) return;
   try { await Store().delBoard(b.id); } catch (e) { toast(errText(e)); return; }
   pinRefCache.delete(b.id);
-  if (S.meta.hidden && S.meta.hidden[b.id]) { delete S.meta.hidden[b.id]; persistMeta(); }
+  if (S.meta.hidden && S.meta.hidden[b.id]) { delete S.meta.hidden[b.id]; MetaOps.hidden[b.id] = null; persistMeta(); }
   if (S.libBoard === b.id) { S.libBoard = 'poses'; LS.set('sketchhour.lib', 'poses'); }
   renderAll(); toast(`Removed ${b.name}.`);
 }
@@ -398,7 +518,7 @@ function renderMyPins() {
   const ul = $('#myPinList');
   ul.hidden = !list.length;
   ul.replaceChildren(...list.map(b => h('li', null,
-    h('span', { class: 'nm' }, b.name),
+    h('span', { class: 'nm' }, boardLabel(b)),
     h('span', { class: 'meta' }, pinMeta(b)),
     h('span', { class: 'acts' },
       h('button', { type: 'button', class: 'btn sm', onclick: () => viewBoard(b.id) }, 'View'),
@@ -556,9 +676,11 @@ function renderPractice() {
         else CFG.boards = CFG.boards.concat(b.id);
         saveCfg(); renderPractice();
       }
-    }, b.name, h('span', { class: 'ct' }, n ? String(n) : smp ? `${smp} samples` : (!S.loaded || (!S.samplesDone && b.sys)) ? '…' : '0'));
+    }, boardLabel(b), h('span', { class: 'ct' }, !S.loaded ? '…' : n ? String(n) : smp ? `${smp} samples` : (!S.samplesDone && b.sys) ? '…' : '0'));
   }));
-  $('#srcAddNote').textContent = `Photos, GIFs or short clips. They go into ${boardName(pracTarget())}.`;
+  // Samples fill a board only while it has none of your own: the first photo you add replaces all of them (SH-13).
+  const tgt = pracTarget(), tgtSamples = S.loaded && !savedCount(tgt) ? (S.samples[tgt] || []).length : 0;
+  $('#srcAddNote').textContent = `Photos, GIFs or short clips. They go into ${boardName(tgt)}` + (tgtSamples ? `, and from your first one on, the ${tgtSamples} samples there step aside.` : '.');
   $$('#modeSeg button').forEach(bt => bt.setAttribute('aria-pressed', String(bt.dataset.mode === CFG.mode)));
   $('#fixedOpts').hidden = CFG.mode !== 'fixed';
   $('#classOpts').hidden = CFG.mode !== 'class';
@@ -594,13 +716,19 @@ function renderPractice() {
   const poses = plan.filter(e => e.t === 'pose').length;
   const avail = pool().length;
   const usingSamples = CFG.boards.every(id => !savedCount(id));
-  $('#stripMeta').textContent = `${poses} poses · ${minsTxt(tot)} min total · ` + (!avail && !S.samplesDone ? 'preparing references…' : `${avail} ${usingSamples ? 'sample ' : ''}reference${avail === 1 ? '' : 's'} in rotation`);
+  // Boards where your own photos have taken the samples' place (the samples only fill an empty board).
+  const replaced = CFG.boards.filter(id => savedCount(id) && !pinBoardOf(id) && (S.samples[id] || []).length);
+  const mixed = !usingSamples && CFG.boards.some(id => !savedCount(id) && (S.samples[id] || []).length);
+  $('#stripMeta').textContent = `${poses} poses · ${minsTxt(tot)} min total · ` + (!avail && !S.samplesDone ? 'preparing references…'
+    : `${avail} ${usingSamples ? 'sample ' : mixed ? '' : 'of your own '}reference${avail === 1 ? '' : 's'} in rotation`);
   $('#optShuffle').checked = CFG.shuffle; $('#optGray').checked = CFG.gray; $('#optFlips').checked = CFG.flips;
   $('#optGrid').checked = CFG.grid; $('#optSound').checked = CFG.sound;
   let hint = '';
   if (!avail) hint = S.samplesReady ? 'These boards are empty. Add photos in the References tab.' : 'Preparing sample references…';
-  else if (avail < poses) hint = `References repeat after ${avail}.`;
-  else if (usingSamples) hint = 'Using sample mannequins until you ';
+  else if (avail < poses) hint = replaced.length
+    ? `Your photos in ${replaced.map(boardName).join(' and ')} replaced the samples there, so the ${avail} reference${avail === 1 ? '' : 's'} repeat${avail === 1 ? 's' : ''} in this session. Add more, or pick another board too.`
+    : `References repeat after ${avail}.`;
+  else if (usingSamples) hint = 'Using sample references. They step aside as soon as you ';
   if (usingSamples && avail && avail >= poses) $('#startHint').replaceChildren(hint, h('label', { class: 'linkish', for: 'pracFileIn' }, 'add your own photos'), '.');
   else $('#startHint').textContent = hint;
   $('#startBtn').disabled = !avail;
@@ -616,12 +744,16 @@ function when(t) {
   if (d.toDateString() === y.toDateString()) return 'Yesterday ' + hm;
   return d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
 }
-function logEntry(e) {
-  e.at = Date.now();
+/* key: a stable id for this completion (one per session or timer run), so logging it twice keeps one entry. */
+function logEntry(e, key) {
+  e.id = key || uid(); e.at = Date.now();
+  if (S.meta.log.some(x => x.id === e.id) || MetaOps.log.some(x => x.id === e.id)) return false;
   if (e.track) { const L = S.meta.learn; L.secs[e.track] = (L.secs[e.track] || 0) + (e.secs || 0); }
   S.meta.log.push(e);
   if (S.meta.log.length > 400) S.meta.log = S.meta.log.slice(-400);
+  MetaOps.log.push(e);
   persistMeta(); renderLog();
+  return true;
 }
 let logRange = Number(LS.get('sketchhour.logRange', 90)) || 90;
 function renderLog() {
@@ -740,8 +872,9 @@ function renderLibrary() {
   $('#boardTabs').replaceChildren(...all.map(b => h('button', {
     type: 'button', class: 'chip', 'aria-pressed': String(b.id === S.libBoard),
     title: isMyPinBoard(b) ? 'Your Pinterest board' : isPinBoard(b) ? 'Synced from Pinterest' : null,
+    'aria-label': isPinBoard(b) ? `${boardLabel(b)}, ${boardKind(b)}, ${S.loaded ? realRefs(b.id).length + ' pins' : 'loading'}` : null,
     onclick: () => { S.libBoard = b.id; LS.set('sketchhour.lib', b.id); boardFormMode = null; hiding = null; $('#boardForm').hidden = true; renderLibrary(); }
-  }, b.name, h('span', { class: 'ct' }, isPinBoard(b) ? `${realRefs(b.id).length} pins` : String(realRefs(b.id).length)))),
+  }, boardLabel(b), h('span', { class: 'ct' }, !S.loaded ? '…' : isPinBoard(b) ? `${realRefs(b.id).length} pins` : String(realRefs(b.id).length)))),
   h('button', { type: 'button', class: 'chip add', onclick: () => openBoardForm('new') }, icon('plus'), 'New board'));
   const tools = $('#boardTools');
   if (pinb && hiding) {
@@ -761,11 +894,17 @@ function renderLibrary() {
     h('button', { type: 'button', class: 'linkish', onclick: () => openBoardForm('rename') }, 'Rename board'),
     h('button', { type: 'button', class: 'linkish', onclick: deleteCurrentBoard }, 'Delete board'));
   $('#drop').hidden = pinb; $('#libAdd').hidden = pinb;
-  const real = hiding ? pinRefs(cur) : realRefs(S.libBoard);
-  const smp = pinb ? [] : (S.samples[S.libBoard] || []);
+  // Until saved references have loaded, a zero or "empty" would be a guess (SH-03).
+  const loading = !S.loaded;
+  const real = loading ? [] : hiding ? pinRefs(cur) : realRefs(S.libBoard);
+  const smp = pinb || loading ? [] : (S.samples[S.libBoard] || []);
   const items = real.length ? real : smp;
   const note = $('#sampleNote');
-  if (hiding) {
+  $('#grid').setAttribute('aria-busy', String(loading));
+  if (loading) {
+    note.hidden = false;
+    note.textContent = 'Loading your references…';
+  } else if (hiding) {
     note.hidden = false;
     note.textContent = 'Click the photos you don’t want to draw from. They disappear from this board and its sessions; click one again to bring it back.';
   } else if (!real.length && hid.size) {
@@ -776,8 +915,10 @@ function renderLibrary() {
     note.textContent = pinb
       ? (isMyPinBoard(cur) ? 'This board has no image pins yet. Add pins on Pinterest, then press Refresh.' : 'This board has no image pins yet. It updates once a day.')
       : smp.length
-        ? 'These are generated sample references so you can try a session right away. Add your own and they step aside.'
-        : 'This board is empty. Drop files above, or paste an image with Ctrl+V.';
+        ? 'These are generated sample references so you can try a session right away. Add one of your own and all the samples on this board step aside.'
+        : cur.sys && !S.samplesDone
+          ? 'Preparing sample references…'
+          : 'This board is empty. Drop files above, or paste an image with Ctrl+V.';
   } else note.hidden = true;
   const live = new Set(items.map(r => r.id));
   for (const id of Array.from(cardCache.keys())) if (!live.has(id) && !id.startsWith('s-')) cardCache.delete(id);
@@ -870,9 +1011,11 @@ function runSession(base, plan, o) {
   Object.assign(P, {
     active: true, done: false, plan, i: 0, left: plan[0].dur, running: true, last: performance.now(),
     spent: new Array(plan.length).fill(0), poses: poseNo, gray: !!o.gray, mirror: false, grid: !!o.grid, sound: o.sound !== false,
-    label: o.label, lastSec: -1, learn: o.learn || null, again: o.again || null
+    label: o.label, lastSec: -1, learn: o.learn || null, again: o.again || null, sid: uid()
   });
   if (P.sound) audio();
+  const a0 = document.activeElement;
+  plOpener = a0 && a0 !== document.body && !$('#player').contains(a0) ? a0 : null; plKb = false;
   const pl = $('#player'); pl.hidden = false; pl.classList.remove('idle', 'paused', 'warn');
   document.body.classList.add('locked');
   $('#plEnd').hidden = true;
@@ -1087,17 +1230,30 @@ function finishSession(completed) {
   const drawn = [];
   P.plan.forEach((e, i) => { const sp = Math.round(Math.min(P.spent[i] || 0, e.dur)); if (e.t === 'pose' && sp >= 5) drawn.push({ ref: e.ref, s: sp }); });
   const secs = drawn.reduce((a, x) => a + x.s, 0);
-  if (secs >= 30) logEntry(Object.assign({ kind: 'session', label: P.label, secs: Math.round(secs), poses: drawn.length }, lnTag(P.learn)));
+  if (secs >= 30) logEntry(Object.assign({ kind: 'session', label: P.label, secs: Math.round(secs), poses: drawn.length }, lnTag(P.learn)), 'session:' + P.sid);
   const planned = P.plan.reduce((a, e) => a + (e.t === 'pose' ? e.dur : 0), 0);
+  // A Learn exercise counts as done when the session runs to its last pose (on time or with Next) and at
+  // least half the planned pose time was drawn. Ending early never counts. The unit's checkbox always can.
+  const wasDone = !!(P.learn && lnIsDone(P.learn.ex));
   const learnDone = !!(completed && P.learn && secs >= planned * 0.5);
   if (learnDone) lnSetDone(P.learn.ex, true);
+  const cr = $('#plCredit');
+  cr.hidden = !P.learn;
+  if (P.learn) {
+    cr.dataset.ok = String(learnDone || wasDone);
+    cr.textContent = learnDone
+      ? (wasDone ? 'Exercise: already checked off in the unit.' : 'Exercise: checked off in the unit.')
+      : wasDone ? 'Exercise: already checked off in the unit from before. This attempt changes nothing there.'
+      : !completed ? 'Exercise: not checked off. The session ended before its last pose. Run it to the end, or check it off in the unit yourself.'
+      : `Exercise: not checked off. You drew ${clock(secs)} of the planned ${clock(planned)}; it counts once you draw at least half (${clock(planned / 2)}). You can also check it off in the unit yourself.`;
+  }
   $('#plDone').textContent = P.learn ? 'Back to the unit' : 'Back to setup';
-  $('#plEndKicker').textContent = learnDone ? P.label + ' · exercise done' : P.label;
+  $('#plEndKicker').textContent = learnDone || wasDone ? P.label + ' · exercise done' : P.label;
   $('#plEndTitle').textContent = completed ? 'Session complete' : 'Session ended';
   $('#plStats').replaceChildren(
     h('div', null, h('b', null, String(drawn.length)), h('span', null, drawn.length === 1 ? 'Pose drawn' : 'Poses drawn')),
     h('div', null, h('b', null, clock(secs)), h('span', null, 'Time drawing')),
-    h('div', null, h('b', null, secs >= 30 ? 'Logged' : 'Not logged'), h('span', null, secs >= 30 ? 'Practice log' : 'Under 30 seconds')));
+    h('div', null, h('b', null, secs >= 30 ? 'Logged' : 'Not logged'), h('span', null, secs >= 30 ? 'Practice log' : 'Practice log · under 30 seconds')));
   $('#plThumbs').replaceChildren(...drawn.slice(0, 60).map(x => {
     const canCompare = x.ref && x.ref.kind !== 'video';
     return h('figure', null,
@@ -1127,11 +1283,32 @@ function closePlayer() {
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   keepAwake(T.running);
   renderLog();
+  // Focus goes back to what started the session, or to Start session if that's gone.
+  const back = plOpener && plOpener.isConnected && plOpener.getClientRects().length ? plOpener : null;
+  plOpener = null; plKb = false;
+  requestAnimationFrame(() => { const t = back || (S.view === 'practice' ? $('#startBtn') : null); if (t) t.focus(); });
 }
-let idleT = 0;
+/* The controls fade while a pose runs. Keyboard focus must never sit on a control nobody can see (SH-06):
+   while someone moves through the controls with Tab they stay up, and when they fade, focus moves to the
+   player itself, where the shortcuts keep working and the next Tab brings the controls back. */
+let idleT = 0, plKb = false, plOpener = null;
 function poke() {
   const p = $('#player'); p.classList.remove('idle'); clearTimeout(idleT);
-  idleT = setTimeout(() => { if (P.active && P.running && $('#plEnd').hidden) p.classList.add('idle'); }, 2600);
+  idleT = setTimeout(() => {
+    if (!(P.active && P.running && $('#plEnd').hidden)) return;
+    const a = document.activeElement;
+    if (plKb && a && a !== p && p.contains(a)) return;
+    p.classList.add('idle');
+    if (a && a !== p && a.closest('.pl-top, .pl-ctrls, .pl-opts')) p.focus({ preventScroll: true });
+  }, 2600);
+}
+function plTrapTab(e) {
+  const p = $('#player');
+  const els = $$('button, [href], input, select, [tabindex]:not([tabindex="-1"])', p).filter(el => !el.disabled && el.getClientRects().length && !el.closest('[hidden]'));
+  if (!els.length) return;
+  const first = els[0], last = els[els.length - 1], a = document.activeElement;
+  if (e.shiftKey && (a === first || a === p || !p.contains(a))) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && (a === last || !p.contains(a))) { e.preventDefault(); first.focus(); }
 }
 
 /* ============ timer ============ */
@@ -1143,7 +1320,7 @@ const T_PRESETS = [60, 120, 300, 600, 900, 1200, 1800, 2700, 3600];
 function saveTimer() { LS.set('sketchhour.timer', { total: T.total, rounds: T.rounds, rest: T.rest, sound: T.sound }); }
 function tSet(sec, label, learn) {
   T.running = false; T.resting = false; T.learn = learn || null;
-  T.total = Math.max(5, Math.round(sec)); T.left = T.total; T.round = 1; T.spent = 0; T.label = label || '';
+  T.total = Math.max(5, Math.round(sec)); T.left = T.total; T.round = 1; T.spent = 0; T.label = label || ''; T.run = null;
   saveTimer(); renderTimer();
 }
 function tToggle() {
@@ -1154,9 +1331,11 @@ function tToggle() {
   } else T.running = false;
   renderTimer();
 }
+// One id per timer run, from its first start until it is logged or reset.
+function tRunId() { return T.run || (T.run = uid()); }
 function tReset() {
-  if (T.spent >= 60) logEntry(Object.assign({ kind: 'timer', label: T.label || 'Timer', secs: Math.round(T.spent), rounds: T.round }, lnTag(T.learn)));
-  T.running = false; T.resting = false; T.left = T.total; T.round = 1; T.spent = 0;
+  if (T.spent >= 60) logEntry(Object.assign({ kind: 'timer', label: T.label || 'Timer', secs: Math.round(T.spent), rounds: T.round }, lnTag(T.learn)), 'timer:' + tRunId());
+  T.running = false; T.resting = false; T.left = T.total; T.round = 1; T.spent = 0; T.run = null;
   keepAwake(P.active && !P.done); renderTimer();
 }
 function tickTimer(now) {
@@ -1177,7 +1356,8 @@ function tickTimer(now) {
   } else {
     if (T.sound) sfx.done();
     T.running = false; T.left = 0;
-    logEntry(Object.assign({ kind: 'timer', label: T.label || 'Timer', secs: Math.round(T.spent), rounds: T.rounds }, lnTag(T.learn)));
+    logEntry(Object.assign({ kind: 'timer', label: T.label || 'Timer', secs: Math.round(T.spent), rounds: T.rounds }, lnTag(T.learn)), 'timer:' + tRunId());
+    T.run = null;
     T.spent = 0; keepAwake(P.active && !P.done);
     if (T.learn) { lnSetDone(T.learn.ex, true); toast(`${T.label} finished. Exercise marked done.`); }
     else toast(T.label ? `${T.label} finished.` : 'Timer finished.');
@@ -2219,7 +2399,8 @@ function stScheme(s) {
   const main = w.indexOf(Math.max(...w)), name = i => ST_HUES[((i % 12) + 12) % 12];
   let warm = 0; s.hues.forEach((hh, i) => { warm += w[i] * ST_WARMTH[i]; });
   warm = tot ? warm / tot : 0.5;
-  const temp = tot ? (warm >= 0.6 ? `Mostly warm: ${pct(warm)} of the color is warm.` : warm <= 0.4 ? `Mostly cool: ${pct(1 - warm)} of the color is cool.` : `Warm and cool in balance (${pct(warm)} warm).`) : '';
+  // Counted over every pixel that has a clear hue (stronger colors weigh more); grays are left out (SH-11).
+  const temp = tot ? (warm >= 0.6 ? `Mostly warm: ${pct(warm)} of the colored pixels are warm.` : warm <= 0.4 ? `Mostly cool: ${pct(1 - warm)} of the colored pixels are cool.` : `Warm and cool in balance: ${pct(warm)} of the colored pixels are warm.`) + ` Grays and near-blacks make up ${pct(s.gray.share)} of the picture and aren't counted.` : '';
   if (!tot || colored < 0.08) return { title: 'Almost no color', note: `Only ${pct(colored)} of the picture has a clear hue. It works through light and dark.`, hues: tot ? [main] : [], temp };
   let r;
   if (at(main) >= 0.75) r = { title: `One color family: ${name(main).toLowerCase()}`, note: 'Almost everything is one hue, lighter and darker, stronger and grayer. The picture holds together through value.', hues: [main] };
@@ -2479,6 +2660,15 @@ function stPaintRef(ctx, ref, L, maxLong) {
   ctx.drawImage(stLookSrc(ref.img, ref.w, ref.h, ref.tag, maxLong || stDispLong()), L.ox, L.oy, w, hh);
   ctx.globalAlpha = 1;
 }
+function stAlignCross(ctx, L) {
+  const A = ST.align; if (!A || !A.kb || !A.cur) return;
+  const x = L.ox + A.cur[0] * L.k, y = L.oy + A.cur[1] * L.k;
+  for (const [w, c] of [[4, 'rgba(0,0,0,.6)'], [2, '#ffffff']]) {
+    ctx.lineWidth = w; ctx.strokeStyle = c; ctx.beginPath();
+    ctx.moveTo(x - 16, y); ctx.lineTo(x - 5, y); ctx.moveTo(x + 5, y); ctx.lineTo(x + 16, y);
+    ctx.moveTo(x, y - 16); ctx.lineTo(x, y - 5); ctx.moveTo(x, y + 5); ctx.lineTo(x, y + 16); ctx.stroke();
+  }
+}
 function stMarker(ctx, x, y, n) {
   ctx.beginPath(); ctx.arc(x, y, 11, 0, Math.PI * 2); ctx.fillStyle = '#e5383b'; ctx.fill();
   ctx.lineWidth = 2; ctx.strokeStyle = '#ffffff'; ctx.stroke();
@@ -2507,11 +2697,12 @@ function stPaintCompare(ctx) {
     const sk = ST.sketch, L = stFit(sk.width, sk.height); ST.L = L;
     ctx.drawImage(sk, L.ox, L.oy, sk.width * L.k, sk.height * L.k);
     ST.align.sk.forEach(([x, y], i) => stMarker(ctx, L.ox + x * L.k, L.oy + y * L.k, i + 1));
+    stAlignCross(ctx, L);
     return;
   }
   const L = stFit(ref.w, ref.h); ST.L = L;
   stPaintRef(ctx, ref, L);
-  if (ST.align) { ST.align.ref.forEach(([x, y], i) => stMarker(ctx, L.ox + x * L.k, L.oy + y * L.k, i + 1)); return; }
+  if (ST.align) { ST.align.ref.forEach(([x, y], i) => stMarker(ctx, L.ox + x * L.k, L.oy + y * L.k, i + 1)); stAlignCross(ctx, L); return; }
   const hidden = ST.peek || (ST.flicker && !ST.flickOn);
   if (ST.sketch && !hidden) stPaintSketchLayer(ctx, ref, L);
 }
@@ -2667,7 +2858,7 @@ function stRenderAnalyze() {
   if (an.blocked) {
     $('#stCompBadge').textContent = 'Unavailable';
     $('#stCompNote').textContent = "This remote image blocks pixel analysis (CORS). Upload or copy the image into a board to analyze composition, palette, and texture.";
-    $('#stCompMeta').replaceChildren(); $('#stCompRunners').replaceChildren();
+    $('#stCompMeta').replaceChildren(); $('#stCompRunners').replaceChildren(); $('#stCompHow').textContent = '';
     $('#stPalSwatches').replaceChildren(); $('#stPalWheel').replaceChildren();
     $('#stPalHarmony').textContent = ''; $('#stPalHarmonyNote').textContent = ''; $('#stPalTemp').textContent = '';
     $('#stTexBadge').textContent = ''; $('#stTexNote').textContent = '';
@@ -2688,6 +2879,14 @@ function stRenderAnalyze() {
     type: 'button', class: 'chip', 'aria-pressed': String(activeStyle.guide === s.guide),
     onclick: () => { ST.compGuideId = s.guide; ST.showCompGuide = true; stRender(); }
   }, `${s.name} (${s.confidence}%)`)));
+  /* What the numbers are (studio-analyze.js analyzeComposition): each guide gets a fit score from where the
+     edges, strong color and focal point fall in the frame. The best fit is scaled to 62–96 by its share of the top three
+     scores; the others to at most 82 relative to the best. So they are a ranking, not odds, and don't add up to 100. (SH-12) */
+  const [c1, c2] = [comp.primary, comp.runners[0]];
+  const gap = c2 ? c1.confidence - c2.confidence : 99;
+  $('#stCompHow').textContent = 'Fit scores, not odds or grades: how strongly edges, strong color and the focal point line up with each guide, best fit highest. They don’t add up to 100. '
+    + (c2 && gap <= 10 ? `${c1.name} and ${c2.name} are ${gap} point${gap === 1 ? '' : 's'} apart, a close call: turn on each overlay and judge by eye. ` : c2 ? `${c1.name} leads clearly. ` : '')
+    + `Symmetry ${comp.symmetry}% compares the left half with the mirrored right half in light and dark.`;
   $('#stCompGuideTg').checked = ST.showCompGuide;
   $('#stCompFocalTg').checked = ST.showFocal;
 
@@ -2709,8 +2908,12 @@ function stRenderAnalyze() {
   }, h('i', { style: `background:${sw.hex}` }), h('b', null, sw.hex), h('span', null, sw.role))));
   $('#stPalWheel').replaceChildren(window.SHStudioAnalyze.renderPaletteWheelSvg(pal, ST.palPick, pickSwatch));
   $('#stPalHarmony').textContent = pal.harmony.title;
-  $('#stPalHarmonyNote').textContent = pal.harmony.note;
-  $('#stPalTemp').textContent = `${pal.warmPct}% warm · ${100 - pal.warmPct}% cool`;
+  // The palette reads its own swatches, the Colors wheel reads every pixel: say which, so the two can differ.
+  const nCol = pal.chromCount || 0, nSw = pal.swatches.length;
+  $('#stPalHarmonyNote').textContent = `${pal.harmony.note} Read from the ${nCol ? nCol + ' colored' : 'no colored'} swatch${nCol === 1 ? '' : 'es'} of these ${nSw}. The Colors wheel counts every pixel, so it can name a different scheme.`;
+  $('#stPalTemp').textContent = nCol
+    ? `${pal.warmPct}% warm · ${100 - pal.warmPct}% cool among the colored swatches, by how much of the image each covers (${pal.chromPct}% of the image).`
+    : 'No colored swatches, so no warm/cool split.';
   $('#stPalClear').hidden = ST.look.hue == null && ST.palPick == null;
 
   // Texture & Procreate Brush
@@ -2810,10 +3013,15 @@ function stRender() {
   let hint = '';
   if (has && compare) {
     if (ST.corners) hint = 'Drag the four dots onto the corners of your drawing area, then press Apply.';
-    else if (ST.align) hint = ['1 of 4 · Click a clear point on the reference, like the top of the head.',
-      '2 of 4 · Click a second point far from the first, like a heel.',
-      '3 of 4 · Click the same first point on your sketch.',
-      '4 of 4 · Click the same second point on your sketch.'][ST.align.step];
+    else if (ST.align) {
+      const A = ST.align;
+      hint = ['1 of 4 · Click a clear point on the reference, like the top of the head.',
+        '2 of 4 · Click a second point far from the first, like a heel.',
+        '3 of 4 · Click the same first point on your sketch.',
+        '4 of 4 · Click the same second point on your sketch.'][A.step];
+      if (A.kb && A.cur) { const lim = stAlignLim(); hint += ` Cross at ${Math.round(A.cur[0] / lim.w * 100)}% across, ${Math.round(A.cur[1] / lim.h * 100)}% down. Enter puts it down.`; }
+      else hint += ' Or use the arrow keys and Enter.';
+    }
     else if (!ST.sketch) hint = 'Upload or paste a photo of your sketch to lay it over the reference.';
   }
   stHint(hint);
@@ -2827,6 +3035,16 @@ function stCursor(c) { const s = $('#stStage'); if (s) s.style.cursor = c || (ST
 function stLocal(e) {
   const r = $('#stStage').getBoundingClientRect(), x = e.clientX - r.left;
   return { x: ST.look.mirror ? r.width - x : x, y: e.clientY - r.top };
+}
+// The picture the current Two points step is placed on: the reference first, then the sketch.
+function stAlignLim() { return ST.align.step < 2 ? stCmpRef() : { w: ST.sketch.width, h: ST.sketch.height }; }
+function stAlignPut(ix, iy) {
+  const A = ST.align;
+  if (A.step < 2) A.ref.push([ix, iy]); else A.sk.push([ix, iy]);
+  A.step++; A.cur = null;
+  if (A.step >= 4) { stFinishAlign(); return; }
+  if (A.kb) { const lim = stAlignLim(); A.cur = [lim.w / 2, lim.h / 2]; }
+  stRender();
 }
 function stToImg(p) { const L = ST.L; return [(p.x - L.ox) / L.k, (p.y - L.oy) / L.k]; }
 function stHitFrame(p, touch) {
@@ -2899,12 +3117,10 @@ function stBindStudio() {
       return;
     }
     if (ST.align) {
-      const [ix, iy] = stToImg(p), step = ST.align.step;
-      const lim = step < 2 ? stCmpRef() : { w: ST.sketch.width, h: ST.sketch.height };
+      const [ix, iy] = stToImg(p), lim = stAlignLim();
       if (ix < 0 || iy < 0 || ix > lim.w || iy > lim.h) return;
-      if (step < 2) ST.align.ref.push([ix, iy]); else ST.align.sk.push([ix, iy]);
-      ST.align.step++;
-      if (ST.align.step >= 4) stFinishAlign(); else stRender();
+      ST.align.kb = false;
+      stAlignPut(ix, iy);
       return;
     }
     if (!ST.sketch) return;
@@ -3081,8 +3297,13 @@ function stBindStudio() {
   $('#stCornersApply').addEventListener('click', stApplyCorners);
   $('#stCornersCancel').addEventListener('click', () => { ST.corners = null; stRender(); });
   $('#stUnstraighten').addEventListener('click', () => { ST.sketch = ST.sketchOrig; ST.sketchVer++; ST.straightened = false; stFitSketch(); stRender(); });
-  $('#stTwoPts').addEventListener('click', () => { ST.align = { step: 0, ref: [], sk: [] }; ST.corners = null; stRender(); });
-  $('#stAlignCancel').addEventListener('click', () => { ST.align = null; stRender(); });
+  $('#stTwoPts').addEventListener('click', e => {
+    ST.align = { step: 0, ref: [], sk: [], kb: e.detail === 0 }; ST.corners = null;
+    if (ST.align.kb) { const lim = stAlignLim(); ST.align.cur = [lim.w / 2, lim.h / 2]; }
+    stRender();
+    $('#stStage').focus({ preventScroll: true });
+  });
+  $('#stAlignCancel').addEventListener('click', () => { ST.align = null; stRender(); $('#stTwoPts').focus(); });
   $('#stFitSk').addEventListener('click', () => { stFitSketch(); stRender(); });
   $$('#stViewSeg button').forEach(b => b.addEventListener('click', () => { ST.view = b.dataset.v; stSave(); stRender(); }));
   $('#stOpacity').addEventListener('input', e => { ST.opacity = Number(e.target.value) / 100; $('#stOpacityV').textContent = e.target.value + '%'; stDraw(); });
@@ -3132,6 +3353,26 @@ function stKey(e) {
   const k = e.key;
   if (k === 'Escape' && (ST.align || ST.corners)) { ST.align = null; ST.corners = null; stRender(); return true; }
   const lk = k.toLowerCase(), dir = ST.look.mirror ? -1 : 1;
+  /* Two points without a mouse (SH-07): a cross starts in the middle of the picture, arrows move it
+     (Shift for bigger steps) and Enter or Space puts the point down. */
+  if (ST.mode === 'compare' && ST.align) {
+    const mv = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[k];
+    // Enter and Space put the point down only from the canvas, so buttons such as Cancel keep working
+    const onCanvas = !e.target || e.target === document.body || e.target.closest('#stStage');
+    const place = onCanvas && (k === 'Enter' || e.code === 'Space');
+    if (!mv && !place) return false;
+    const A = ST.align, lim = stAlignLim(), L = ST.L || { k: 1 };
+    if (!A.cur) A.cur = [lim.w / 2, lim.h / 2];
+    A.kb = true;
+    if (mv) {
+      const px = (e.shiftKey ? 20 : 2) / L.k;
+      A.cur = [Math.max(0, Math.min(lim.w, A.cur[0] + dir * mv[0] * px)), Math.max(0, Math.min(lim.h, A.cur[1] + mv[1] * px))];
+      stRender(); return true;
+    }
+    if (e.repeat) return true;
+    stAlignPut(A.cur[0], A.cur[1]);
+    return true;
+  }
   if (lk === 'g') { $('#stGrayBtn').click(); return true; }
   if (lk === 'f') { $('#stMirrorBtn').click(); return true; }
   if (lk === 'v') { ST.look.steps = { 0: 2, 2: 3, 3: 5, 5: 0 }[ST.look.steps]; stRender(); return true; }
@@ -3196,6 +3437,7 @@ function lnIsDone(id) { return !!S.meta.learn.done[id]; }
 function lnSetDone(id, on) {
   const d = S.meta.learn.done;
   if (on) d[id] = d[id] || Date.now(); else delete d[id];
+  MetaOps.done[id] = on ? d[id] : null;
   persistMeta(); renderLearn();
 }
 function unitProg(u) { const n = u.ex.length, d = u.ex.filter(e => lnIsDone(e.id)).length; return { d, n, done: d === n }; }
@@ -3509,6 +3751,9 @@ function bind() {
   const pinBoard = $('#pinBoard');
   pinBoard.addEventListener('change', () => LS.set('sketchhour.pinBoard', pinBoard.value));
   $('#pinBoardForm').addEventListener('submit', submitPinBoard);
+  $('#pinBoardUrl').addEventListener('input', () => { if ($('#pinBoardMsg').dataset.kind) pinMsg(''); });
+  // A finished message belongs to the Import page: leaving it clears the message.
+  window.addEventListener('hashchange', () => { if (!pinBusy && location.hash !== '#sources') pinMsg(''); });
   const bindPaste = (el, opts) => {
     el.addEventListener('paste', e => { e.preventDefault(); e.stopPropagation(); handlePaste(e.clipboardData, opts()); el.value = ''; });
     el.addEventListener('input', () => { el.value = ''; });
@@ -3553,23 +3798,48 @@ function bind() {
   bindPaste($('#placePaste'), () => ({ board: 'places', source: 'mapcrunch', note: $('#placeName').value.trim() }));
 
   // timer
-  $('#tPresets').replaceChildren(...T_PRESETS.map(s => h('button', { type: 'button', class: 'chip', 'data-sec': String(s), onclick: () => tSet(s) }, dlabel(s))));
+  $('#tPresets').replaceChildren(...T_PRESETS.map(s => h('button', { type: 'button', class: 'chip', 'data-sec': String(s), onclick: () => { tSet(s); markCustom(false); } }, dlabel(s))));
   $('#tStart').addEventListener('click', tToggle);
   $('#tReset').addEventListener('click', tReset);
   $('#tPlus').addEventListener('click', () => { T.left += 60; if (!T.running && T.left > T.total) { T.total = T.left; saveTimer(); } renderTimer(); });
-  const custom = () => {
-    const m = Math.min(240, Math.max(0, parseInt($('#tMin').value, 10) || 0)), s = Math.min(59, Math.max(0, parseInt($('#tSec').value, 10) || 0));
-    if (m * 60 + s >= 5) tSet(m * 60 + s); else toast('Shortest timer is 5 seconds.');
-    $('#tMin').value = String(Math.floor(T.total / 60)); $('#tSec').value = pad(T.total % 60);
+  /* Custom duration. Minutes and seconds are read together on every edit (typing, paste, spinner),
+     so Ready and the preset chips always show what Start will run. A half-typed value such as 0:00 is
+     only rejected once focus leaves both fields or on Enter; then the fields go back to the timer. */
+  const tMin = $('#tMin'), tSec = $('#tSec'), tHint = $('#tHint');
+  const customSecs = () => {
+    const m = parseInt(tMin.value, 10), s = parseInt(tSec.value, 10);
+    if (Number.isNaN(m) && Number.isNaN(s)) return NaN;
+    return Math.min(240 * 60 + 59, Math.max(0, (m || 0) * 60 + (s || 0)));
   };
-  $('#tMin').addEventListener('change', custom); $('#tSec').addEventListener('change', custom);
+  const markCustom = bad => {
+    tHint.textContent = bad ? 'Shortest timer is 5 seconds.' : '';
+    tMin.toggleAttribute('aria-invalid', bad); tSec.toggleAttribute('aria-invalid', bad);
+  };
+  const customInput = () => {
+    if (T.running) return;
+    const t = customSecs();
+    if (t >= 5) { markCustom(false); if (t !== T.total || T.left !== T.total) tSet(t); }
+    else markCustom(!Number.isNaN(t));
+  };
+  const customCommit = () => {
+    customInput();
+    const t = customSecs();
+    markCustom(!Number.isNaN(t) && t < 5);
+    tMin.value = String(Math.floor(T.total / 60)); tSec.value = pad(T.total % 60);
+  };
+  for (const f of [tMin, tSec]) {
+    f.addEventListener('input', customInput);
+    f.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); customCommit(); } });
+    f.addEventListener('focusout', e => { if (!e.relatedTarget || !e.relatedTarget.closest('.t-time')) customCommit(); });
+  }
   $('#tRounds').addEventListener('change', e => { T.rounds = Number(e.target.value); if (T.round > T.rounds) T.round = T.rounds; saveTimer(); renderTimer(); });
   $('#tRest').addEventListener('change', e => { T.rest = Number(e.target.value); saveTimer(); renderTimer(); });
   $('#tSound').addEventListener('change', e => { T.sound = e.target.checked; saveTimer(); });
 
   // player
   const pl = $('#player');
-  pl.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') poke(); });
+  pl.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { plKb = false; poke(); } });
+  pl.addEventListener('focusin', e => { if (e.target !== pl && e.target.matches(':focus-visible')) { plKb = true; poke(); } });
   // touch: swipe left/right to skip poses (not while zoomed in), tap to show or hide the controls
   let sw = null, multi = false;
   $('#plFrame').addEventListener('pointerdown', e => {
@@ -3666,10 +3936,12 @@ function bind() {
     if (!$('#modal').hidden) return;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (P.active && !$('#player').hidden) {
+      if (e.key === 'Tab') { plTrapTab(e); plKb = true; if ($('#plEnd').hidden) poke(); return; }
       if (!$('#plEnd').hidden) {
         if (e.key === 'Escape') { e.preventDefault(); closePlayer(); }
         return;
       }
+      plKb = false;
       const k = e.key.toLowerCase();
       if (e.code === 'Space') { e.preventDefault(); setPaused(P.running); }
       else if (e.key === 'ArrowRight') { e.preventDefault(); advance(1); }

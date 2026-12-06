@@ -15,3 +15,20 @@ jobs:
         run: node --test test/sync.test.js test/api.test.js
       - name: App script parses
         run: node --check app/assets/app.js
+      - name: Studio analysis script parses
+        run: node --check app/assets/studio-analyze.js
+
+  browser:
+    # The app itself, driven in Chromium (test/browser/). Pinterest and the board API are faked.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save --no-audit --no-fund --prefix /tmp/pw playwright
+          npx --prefix /tmp/pw playwright install --with-deps chromium
+      - name: In-browser tests
+        run: NODE_PATH=/tmp/pw/node_modules node --test test/browser/*.test.js

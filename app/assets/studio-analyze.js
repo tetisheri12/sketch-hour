@@ -364,11 +364,13 @@ function generatePalette(img, count = 8) {
     else harmony = { title: 'Warm / Cool Contrast', note: 'Spans multiple hue families anchored by neutrals.' };
   }
 
+  // Warm/cool is measured over the colored swatches only, weighted by how much of the image each one covers.
+  // Gray swatches are left out. chromCount and chromPct say what that population was (SH-11).
   const warmShare = chrom.reduce((a, s) => a + (s.isWarm ? s.share : 0), 0);
   const chromShare = chrom.reduce((a, s) => a + s.share, 0);
   const warmPct = chromShare > 0 ? Math.round((warmShare / chromShare) * 100) : 50;
 
-  return { swatches, harmony, warmPct };
+  return { swatches, harmony, warmPct, chromCount: chrom.length, chromPct: Math.round(chromShare * 100) };
 }
 
 function renderPaletteWheelSvg(palette, activeHex, onPick) {

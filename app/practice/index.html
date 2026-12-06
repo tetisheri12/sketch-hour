@@ -281,7 +281,8 @@
         </div>
         <div class="t-row">
           <label class="f"><span>Custom</span>
-            <span class="t-time"><input type="number" id="tMin" min="0" max="240" aria-label="Minutes"> : <input type="number" id="tSec" min="0" max="59" aria-label="Seconds"></span>
+            <span class="t-time"><input type="number" id="tMin" min="0" max="240" inputmode="numeric" aria-label="Minutes" aria-describedby="tHint"> : <input type="number" id="tSec" min="0" max="59" inputmode="numeric" aria-label="Seconds" aria-describedby="tHint"></span>
+            <span class="t-hint" id="tHint" aria-live="polite"></span>
           </label>
           <label class="f"><span>Rounds</span>
             <select id="tRounds"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="8">8</option><option value="10">10</option></select>
@@ -314,8 +315,9 @@
         <div class="pin-add" id="pinAddBox" hidden>
           <h3>Add your board <span class="beta">Beta</span></h3>
           <form class="pin-form" id="pinBoardForm" novalidate>
-            <input type="url" id="pinBoardUrl" inputmode="url" autocomplete="off" spellcheck="false" placeholder="pinterest.com/username/board-name" aria-label="Pinterest board link">
+            <input type="url" id="pinBoardUrl" inputmode="url" autocomplete="off" spellcheck="false" placeholder="pinterest.com/username/board-name" aria-label="Pinterest board link" aria-describedby="pinBoardMsg">
             <button type="submit" class="btn primary" id="pinBoardGo">Add board</button>
+            <p class="field-msg" id="pinBoardMsg" role="status" hidden></p>
           </form>
           <p class="fine">Public boards only. Pinterest shares the newest 50 pins of each board. The board is saved in this browser and appears in your Library. While this is in beta it can stop working for a while if Pinterest changes how boards load.</p>
           <ul class="synced" id="myPinList"></ul>
@@ -432,7 +434,7 @@
       </div>
     </div>
     <div class="st-body">
-      <div class="st-stage" id="stStage">
+      <div class="st-stage" id="stStage" tabindex="-1" aria-describedby="stHint">
         <canvas id="stCanvas" aria-label="Studio canvas"></canvas>
         <div class="st-empty" id="stEmpty">
           <h2>Start with a reference</h2>
@@ -442,7 +444,7 @@
             <button type="button" class="btn" id="stSample">Try a sample</button>
           </div>
         </div>
-        <div class="st-hint" id="stHint" hidden></div>
+        <div class="st-hint" id="stHint" aria-live="polite" hidden></div>
         <div class="st-values" id="stValues" hidden>
           <div class="st-vhead"><b>Values</b><span class="st-row"><button type="button" class="linkish" id="stLookReset">Reset</button><button type="button" class="ib sm" id="stValuesClose" aria-label="Close values"><svg class="i"><use href="#i-close"/></svg></button></span></div>
           <div class="seg" id="stStepsSeg" role="group" aria-label="Value groups">
@@ -489,6 +491,7 @@
             <p class="st-small" id="stCompNote"></p>
             <div class="st-meta-line" id="stCompMeta"></div>
             <div class="chips" id="stCompRunners"></div>
+            <p class="st-small" id="stCompHow"></p>
             <div class="st-row">
               <label class="tg"><input type="checkbox" id="stCompGuideTg" checked> Guide overlay</label>
               <label class="tg"><input type="checkbox" id="stCompFocalTg" checked> Focal point</label>
@@ -643,7 +646,7 @@
                 <button type="button" class="btn sm" id="stAlignCancel">Cancel</button>
               </div>
               <label class="st-range"><span>Rotate</span><input type="range" id="stRot" aria-label="Rotate" min="-45" max="45" step="0.5" value="0"><span id="stRotV">0°</span></label>
-              <p class="st-small">Drag to move the sketch. Scroll or pinch to resize; Shift + scroll rotates.</p>
+              <p class="st-small">Drag to move the sketch. Scroll or pinch to resize; Shift + scroll rotates. Keys: arrows move it, + and − resize, [ and ] rotate (Shift for bigger steps).</p>
             </div>
             <div class="st-sec">
               <div class="lbl">Show</div>
@@ -673,7 +676,7 @@
 </main>
 
 <!-- SESSION PLAYER -->
-<div id="player" class="player" hidden role="dialog" aria-modal="true" aria-label="Gesture session">
+<div id="player" class="player" hidden role="dialog" aria-modal="true" aria-label="Gesture session" tabindex="-1">
   <div class="pl-frame" id="plFrame">
     <div class="pl-pan" id="plPan">
       <img id="plImg" alt="">
@@ -720,6 +723,7 @@
       <div class="lbl" id="plEndKicker">Session</div>
       <h2 id="plEndTitle">Session complete</h2>
       <div class="pl-stats" id="plStats"></div>
+      <p class="pl-credit" id="plCredit" hidden></p>
       <div class="pl-thumbs" id="plThumbs"></div>
       <div class="row">
         <button type="button" class="btn primary big" id="plAgain"><svg class="i"><use href="#i-play"/></svg>Run it again</button>

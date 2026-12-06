@@ -133,6 +133,8 @@ The preview server answers like GitHub Pages: folders open their `index.html`, a
 
 **Tests:** `node --test test/sync.test.js test/api.test.js` (board sync and the board API against a fake Pinterest, link prefixing). GitHub Actions runs them on every push.
 
+**In-browser tests:** `node --test test/browser/*.test.js` drives the app in Chromium with Playwright: the practice log across tabs, timer entry, board loading, Pinterest links, player focus, Learn credit, Analyze wording, Two points by keyboard, phone layout and the Studio downloads. They need Playwright (`npm i -g playwright && npx playwright install chromium`, or `CHROME_PATH=/path/to/chrome`) and skip without it. Pinterest and the board API are faked; museum images on Learn pages load from the museum as usual.
+
 ## 8. What GitHub Pages can't do
 
 GitHub Pages only serves files. The one thing that needs a server today, reading visitors' own Pinterest boards, runs on Azure (section 10). Still missing:
