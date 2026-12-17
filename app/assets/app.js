@@ -3621,7 +3621,9 @@ function renderUnit(u) {
     h('header', { class: 'ln-unit-head' },
       h('span', { class: 'lbl' }, `${u.track.name} · Level ${u.level} of ${u.track.units.length} · Term ${term}`),
       h('h2', null, u.title),
-      h('p', null, u.goal)),
+      h('p', null, u.goal),
+      // the unit's public page: the address to share, and the one search engines know
+      u.slug ? h('a', { class: 'ln-pagelink', href: `${BASE}learn/${u.slug}/` }, 'Lesson page to share') : null),
     band,
     u.steps && u.steps.length ? h('section', { class: 'ln-how' }, h('div', { class: 'lbl' }, 'How to do it'), how) : null,
     h('section', { class: 'ln-ex-sec' },

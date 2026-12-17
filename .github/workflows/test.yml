@@ -12,7 +12,7 @@ jobs:
       - name: Install the board API's one dependency
         run: npm ci --prefix api --omit=dev --no-audit --no-fund
       - name: Board sync and board API tests (against a fake Pinterest)
-        run: node --test test/sync.test.js test/api.test.js
+        run: node --test test/sync.test.js test/api.test.js test/lessons.test.js
       - name: App script parses
         run: node --check app/assets/app.js
       - name: Studio analysis script parses

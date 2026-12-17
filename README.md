@@ -27,7 +27,8 @@ scripts/
   prefix-base.js              fixes links for a project site at /<repo>/ (run by the deploy workflow)
   lib/                        Pinterest board reader
 tools/
-  build_curriculum.py         the curriculum's text and structure; writes app/assets/curriculum.json
+  build_curriculum.py         the curriculum's text and structure; writes app/assets/curriculum.json and app/learn/
+  learn-pages.json            each unit's lesson page address and last-changed date
   museum.json                 the Art Institute of Chicago works used as references
   refs/                       the 3D renderer that made app/refs/
 test/                         fake Pinterest, tests, local preview server
@@ -120,6 +121,7 @@ python3 tools/build_curriculum.py
 - **Museum references** are listed in `tools/museum.json` by Art Institute of Chicago artwork and image IDs. They're public-domain works the museum releases as CC0, and they load from the museum's image server, so they don't take space in the repository.
 - **Rendered references** are in `app/refs/` (about 4 MB). To change or add some, edit `tools/refs/poses.js` or `tools/refs/jobs-all.js`, then run `cd tools/refs && npm install && npx playwright install chromium && npm run render`, and rebuild the curriculum.
 - The same command updates the `/curriculum/` web page (the part between the `generated:curriculum` comments).
+- **Lesson pages for search:** the same command also writes one public page per unit at `/learn/<slug>/` (for example `/learn/figure-drawing-gesture/`), with the goal, guide drawing, steps, exercises and questions as plain HTML, structured data, and a button into the app. Search engines can't see the app's `#learn/…` views (everything after `#` is one page to them), so these pages are what gets found and shared. Their addresses and last-changed dates live in `tools/learn-pages.json`: an address is set once and stays even if the unit is renamed, so links keep working. The command also adds them to `sitemap.xml`. Drawings with good alt text are what make these pages worth ranking.
 - Progress is stored in each visitor's browser, like the rest of their data. Accounts that keep progress across devices need a server (see section 8).
 
 ## 7. Preview locally

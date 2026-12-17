@@ -134,3 +134,23 @@
   .ln-checks input{width:24px;height:24px;margin-top:0}
   .ln-back{min-height:44px;display:inline-flex;align-items:center}
 }
+
+/* lesson pages: one public page per unit at /learn/<slug>/, written by tools/build_curriculum.py */
+.lesson{padding-block:40px var(--sec-y);max-width:1028px}
+.lesson .crumbs{font-size:var(--size-small);color:var(--text-weak);display:flex;flex-wrap:wrap;gap:6px}
+.lesson .crumbs a{color:inherit}
+.lesson .ln-unit-head h1{font-size:clamp(32px,4vw,48px);font-weight:700;letter-spacing:-.03em;line-height:1.1}
+.lesson .ln-unit-head .cta-row{margin-top:var(--s2)}
+.lesson h2.lbl{margin:0}
+.lesson section{display:grid;gap:var(--s2);align-content:start}
+.lesson .ln-ex{grid-template-columns:auto minmax(0,1fr)}
+.lesson .ln-ex h3{font-size:inherit;font-weight:600;line-height:1.4;color:var(--text-strong);letter-spacing:0}
+.lesson .ln-ex .ln-stepnum{align-self:start}
+.lesson .ln-ex-sec>p{display:flex;flex-wrap:wrap;gap:var(--s2) var(--s3);align-items:center;margin-top:var(--s2)}
+.lesson .ln-qs{list-style:disc;padding-left:1.2em;display:grid;gap:var(--s1);max-width:46em;line-height:1.5}
+.lesson .ln-more-in{grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:var(--s4) 40px;border-top:1px solid var(--border);padding-top:var(--s4)}
+.lesson .ln-reflist{list-style:none;padding:0;margin:0;display:grid;gap:var(--s1)}
+.lesson .ln-nav .btn{white-space:normal;text-align:left}
+.ln-pagelink{justify-self:start;font-size:var(--size-small);color:var(--link)}
+.lesson .ln-more-in p{margin:0}
+.lesson .ln-stepcards{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
