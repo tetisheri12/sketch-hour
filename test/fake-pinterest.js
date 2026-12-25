@@ -36,7 +36,7 @@ function json(obj, status = 200) {
 }
 
 const calls = [];
-/** Replacement for global fetch. Options: rssOnly (the widget feed fails), missing (true, or a list of board slugs that 404), down (Pinterest unreachable). */
+/** Replacement for global fetch. Options: rssOnly (the widget feed fails), flaky (the first N widget calls answer 429), missing (true, or a list of board slugs that 404), down (Pinterest unreachable). */
 function makeFetch(opts = {}) {
   return async function fakeFetch(url, init = {}) {
     const u = new URL(String(url));
@@ -56,6 +56,7 @@ function makeFetch(opts = {}) {
     if ((u.hostname === 'www.pinterest.com' || u.hostname === 'widgets.pinterest.com') && opts.down) throw new TypeError('fetch failed');
     if (u.hostname === 'widgets.pinterest.com' && u.pathname.startsWith('/v3/pidgets/boards/')) {
       if (opts.rssOnly) return new Response('blocked', { status: 403 });
+      if (opts.flaky > 0) { opts.flaky--; return new Response('slow down', { status: 429 }); }
       const slug = u.pathname.split('/')[5];
       if (isMissing(slug)) return json({ status: 'failure', message: 'not found', data: null }, 404);
       // like the real feed: 564px and 237px sizes, a board pin count larger than what it returns, and the odd broken entry

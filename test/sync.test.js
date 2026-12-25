@@ -1,5 +1,8 @@
 'use strict';
 // Run: node --test test/sync.test.js   (no install needed; uses a fake Pinterest)
+// No real waiting in tests: no pause between boards, two instant widget retries.
+process.env.SYNC_PAUSE_MS = '0';
+process.env.SYNC_RETRY_MS = '0,0';
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');
@@ -64,6 +67,24 @@ test('sync: keeps the live copy of a board Pinterest will not return today', asy
   const r = await syncBoards([{ url: BOARD }, { url: 'https://www.pinterest.com/example-artist/new-board/' }], live);
   assert.equal(r.boards.length, 1, 'kept the old board, could not add the new one');
   assert.equal(r.boards[0].syncedAt, live.boards[0].syncedAt);
+});
+
+test('sync: retries the widget feed when Pinterest rate-limits, instead of settling for RSS', async () => {
+  global.fetch = makeFetch({ flaky: 2 });
+  const r = await syncBoards([{ url: BOARD }], null);
+  assert.equal(r.boards[0].via, 'widget');
+  assert.equal(r.boards[0].pins.length, 7);
+});
+
+test('sync: an RSS fallback never shrinks a board below its live copy', async () => {
+  global.fetch = makeFetch();
+  const live = await syncBoards([{ url: BOARD }], null);
+  global.fetch = makeFetch({ rssOnly: true });
+  const r = await syncBoards([{ url: BOARD }], live);
+  const b = r.boards[0];
+  assert.equal(b.via, 'rss');
+  assert.equal(b.pins.length, 7, 'RSS gave 3, the other 4 come from the live copy');
+  assert.equal(new Set(b.pins.map(p => p.id)).size, 7, 'no duplicates');
 });
 
 test('sync: a deleted board is dropped when there is no earlier copy', async () => {

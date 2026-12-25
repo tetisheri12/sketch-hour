@@ -14,6 +14,11 @@ const path = require('path');
 const { fetchPublicBoard, parseBoardUrl } = require('./lib/pinterest-public');
 
 const MAX_PINS = 1000;
+// Pinterest's widget feed rate-limits quick runs of requests, so boards are fetched with a
+// pause between them and the widget feed is retried before falling back to RSS (25 pins).
+const PAUSE_MS = Number(process.env.SYNC_PAUSE_MS || 2500);
+const RETRY_DELAYS = (process.env.SYNC_RETRY_MS || '4000,10000,20000').split(',').map(Number).filter(n => n >= 0);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
 const inActions = !!process.env.GITHUB_ACTIONS;
 const log = {
   info: m => console.log(m),
@@ -56,15 +61,30 @@ async function loadPrevious(src) {
 }
 
 /** Fetches every board; on failure keeps the previous copy of that board when there is one. */
-async function syncBoards(entries, previous) {
+async function syncBoards(entries, previous, { pauseMs = PAUSE_MS, retryDelays = RETRY_DELAYS } = {}) {
   const prevBoards = (previous && Array.isArray(previous.boards)) ? previous.boards : [];
   const out = [];
   const seen = new Set();
-  for (const entry of entries) {
+  for (const [n, entry] of entries.entries()) {
     const max = Math.min(Number(entry.maxPins) || MAX_PINS, MAX_PINS);
+    if (n && pauseMs) await sleep(pauseMs);
     try {
       await parseBoardUrl(entry.url);
-      const data = await fetchPublicBoard(entry.url, { maxPins: max });
+      const data = await fetchPublicBoard(entry.url, { maxPins: max, retryDelays });
+      if (data.attempts) log.info(`"${entry.url}": the widget feed answered on try ${data.attempts}.`);
+      if (data.via === 'rss') {
+        log.warn(`"${entry.url}": the widget feed failed (${data.widgetError || 'no reason given'}); used the RSS feed.`);
+        // RSS only has the newest ~25. Don't let one bad night shrink a board: keep last time's
+        // pins behind the new ones, up to the size it had.
+        const prev = prevBoards.find(b => b.source === entry.url);
+        if (prev && Array.isArray(prev.pins) && prev.pins.length > data.pins.length) {
+          const ids = new Set(data.pins.map(p => p.id));
+          const extra = prev.pins.filter(p => !ids.has(p.id));
+          data.pins = data.pins.concat(extra).slice(0, Math.min(max, prev.pins.length));
+          data.board.count = Math.max(prev.count || 0, data.pins.length);
+          log.info(`"${entry.url}": kept ${data.pins.length} pins by adding ones from the live copy.`);
+        }
+      }
       const id = boardKey(data, entry.url);
       if (seen.has(id)) { log.warn(`"${entry.url}" is listed twice; skipped the second one.`); continue; }
       seen.add(id);

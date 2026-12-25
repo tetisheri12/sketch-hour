@@ -58,7 +58,13 @@ async function viaWidget(b, maxPins) {
     headers: { 'User-Agent': UA, Accept: 'application/json' }
   });
   if (r.status === 404) throw httpError(404, NOT_FOUND);
-  if (!r.ok) throw httpError(502, `Pinterest answered with status ${r.status}.`);
+  if (!r.ok) {
+    const e = httpError(502, `Pinterest answered with status ${r.status}.`);
+    e.upstream = r.status;
+    const ra = Number(r.headers.get('retry-after'));
+    if (ra > 0) e.retryAfter = Math.min(ra, 30) * 1000;
+    throw e;
+  }
   const j = await r.json().catch(() => null);
   const d = j && j.data;
   if (!d || !Array.isArray(d.pins)) throw httpError(502, 'Pinterest sent an answer this app does not understand.');
@@ -143,16 +149,27 @@ async function viaRss(b) {
   };
 }
 
-/** Widget feed first; if it fails or comes back empty, the RSS feed. */
-async function fetchPublicBoard(input, { maxPins = 1000 } = {}) {
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+/**
+ * Widget feed first; if it fails or comes back empty, the RSS feed.
+ * retryDelays: waits (ms) before each extra widget attempt. The widget feed rate-limits
+ * quick runs of requests (seen Dec 2026: every other board fell back to the 25-pin RSS feed),
+ * so the nightly sync retries; the board API answers a person waiting and doesn't.
+ */
+async function fetchPublicBoard(input, { maxPins = 1000, retryDelays = [] } = {}) {
   const b = await parseBoardUrl(input);
   let first;
-  try {
-    const res = await viaWidget(b, maxPins);
-    if (res.pins.length || res.board.count === 0) return res;
-    first = httpError(502, 'Pinterest returned the board without its pins.');
-  } catch (e) {
-    first = e;
+  for (let i = 0; i <= retryDelays.length; i++) {
+    if (i) await sleep(Math.max(retryDelays[i - 1], (first && first.retryAfter) || 0));
+    try {
+      const res = await viaWidget(b, maxPins);
+      if (res.pins.length || res.board.count === 0) { if (i) res.attempts = i + 1; return res; }
+      first = httpError(502, 'Pinterest returned the board without its pins.');
+    } catch (e) {
+      first = e;
+      if (e.status === 404 || e.status === 400) break;   // retrying won't change these
+    }
   }
   let rss = null;
   try {
@@ -162,6 +179,7 @@ async function fetchPublicBoard(input, { maxPins = 1000 } = {}) {
   }
   if (rss && rss.pins.length) {
     rss.pins = rss.pins.slice(0, maxPins);
+    rss.widgetError = first ? first.message : '';
     return rss;
   }
   if (first && first.status === 404 && rss) return rss;   // an empty but existing board
