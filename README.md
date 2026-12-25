@@ -135,7 +135,7 @@ The preview server answers like GitHub Pages: folders open their `index.html`, a
 
 **Tests:** `node --test test/sync.test.js test/api.test.js` (board sync and the board API against a fake Pinterest, link prefixing). GitHub Actions runs them on every push.
 
-**In-browser tests:** `node --test test/browser/*.test.js` drives the app in Chromium with Playwright: the practice log across tabs, timer entry, board loading, Pinterest links, player focus, Learn credit, Analyze wording, Two points by keyboard, phone layout and the Studio downloads. They need Playwright (`npm i -g playwright && npx playwright install chromium`, or `CHROME_PATH=/path/to/chrome`) and skip without it. Pinterest and the board API are faked; museum images on Learn pages load from the museum as usual.
+**In-browser tests:** `node --test test/browser/*.test.js` drives the app in Chromium with Playwright: the practice log across tabs, timer entry, board loading, Pinterest links, player focus, Learn credit, Analyze wording, Two points by keyboard, phone layout, the Studio downloads, and touch in the session player and reference viewer (pinch, double tap, pan, swipe and cancelled gestures, sent as multi-finger touch through Chrome's DevTools protocol) at phone sizes in portrait and landscape. Simulated touch is not a real phone: check iOS Safari and Android Chrome by hand after touch changes. They need Playwright (`npm i -g playwright && npx playwright install chromium`, or `CHROME_PATH=/path/to/chrome`) and skip without it. Pinterest and the board API are faked; museum images on Learn pages load from the museum as usual.
 
 ## 8. What GitHub Pages can't do
 

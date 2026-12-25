@@ -1,5 +1,14 @@
 {
   "boards": [
-    { "url": "https://se.pinterest.com/hejgarm/100-heads/", "name": "100 heads" }
+    "https://se.pinterest.com/sketchhour/figure-drawing/",
+    "https://se.pinterest.com/sketchhour/timed-drawing/",
+    "https://se.pinterest.com/sketchhour/gesture-warm-ups/",
+    "https://se.pinterest.com/sketchhour/clothed-figures/",
+    "https://se.pinterest.com/sketchhour/dance-poses/",
+    "https://se.pinterest.com/sketchhour/heads/",
+    "https://se.pinterest.com/sketchhour/animals/",
+    "https://se.pinterest.com/sketchhour/environments/",
+    "https://se.pinterest.com/sketchhour/perspective/",
+    "https://se.pinterest.com/sketchhour/light-and-shadow/"
   ]
 }

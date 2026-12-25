@@ -198,7 +198,7 @@ button{font:inherit;color:inherit}
 .status[data-kind="busy"] i{animation:pulse 1.2s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.25}}
 @media (max-width:760px){
-  .top-in{display:grid;grid-template-columns:1fr auto;column-gap:var(--s3);min-height:0}
+  .top-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto);column-gap:var(--s3);min-height:0}
   .brand{padding-block:var(--s2)}
   .status{grid-column:2;grid-row:1}
   .tabs{grid-column:1/-1;grid-row:2;justify-content:space-between;min-width:0;overflow-x:auto;scrollbar-width:none}
@@ -421,7 +421,13 @@ input[type="range"]{width:100%;accent-color:var(--primary)}
 
 /* ---------- stage overlays (player + viewer) ---------- */
 .player,.viewer{position:fixed;inset:0;z-index:100;background:var(--stage);color:var(--stage-ink);overflow:hidden;font-family:var(--font-body)}
-.player{user-select:none}
+/* follow the visible screen as mobile browser bars come and go */
+@supports (height:100dvh){.player,.viewer{bottom:auto;height:100dvh}}
+/* top bar, image, bottom bar stacked: the image gets whatever the bars leave, at any size */
+.player{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;display:flex;flex-direction:column}
+.player[hidden]{display:none}
+/* overlays paint above the stacked bars and image (flex order changes paint order) */
+.pl-break{z-index:1}.pl-top,.pl-bot{z-index:2}.pl-bar{z-index:4}.pl-end{z-index:5}
 .player .lbl,.viewer .lbl{color:var(--stage-2)}
 .ib{width:44px;height:44px;border-radius:var(--r-pill);display:inline-grid;place-items:center;background:var(--stage-btn);color:var(--stage-ink);border:0;cursor:pointer;flex:none}
 @media (hover:hover) and (pointer:fine){.ib:hover{background:var(--stage-btn-h)}}
@@ -437,14 +443,20 @@ input[type="range"]{width:100%;accent-color:var(--primary)}
 .g3 span:nth-child(3n){border-right:0}
 .g3 span:nth-child(n+7){border-bottom:0}
 
-.pl-frame{position:absolute;left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));top:calc(env(safe-area-inset-top,0px) + 68px);bottom:calc(env(safe-area-inset-bottom,0px) + 100px);overflow:hidden;touch-action:none}
+.pl-frame{position:relative;order:2;flex:1 1 auto;min-height:0;margin-left:max(16px,env(safe-area-inset-left,0px));margin-right:max(16px,env(safe-area-inset-right,0px));overflow:hidden;touch-action:none}
 .pl-pan{position:absolute;inset:0;transform-origin:center center;will-change:transform}
-.pl-frame img,.pl-frame video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.pl-frame img,.pl-frame video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;-webkit-user-drag:none}
 .pl-zoom-btn{border:0;cursor:pointer;font-family:inherit}
+/* zoom buttons in the image's bottom-right corner, out of the way of pinching fingers; up only while
+   zoomed and never faded. Order on screen: − · Reset · + */
+.pl-zoombar{position:absolute;right:var(--s2);bottom:var(--s2);z-index:2;display:flex;flex-direction:row-reverse;align-items:center;gap:var(--s2);touch-action:manipulation}
+.pl-zoombar[hidden]{display:none}
+.pl-zoombar .ib{box-shadow:var(--shadow-pop)}
+.pl-zoombar .pl-zoom-btn{min-height:44px;min-width:44px;padding:0 var(--s3);font-size:var(--size-small);box-shadow:var(--shadow-pop)}
 
-.pl-top,.pl-bot{position:absolute;left:0;right:0;display:flex;align-items:center;gap:var(--s4);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));transition:opacity .25s}
-.pl-top{top:0;padding-top:calc(env(safe-area-inset-top,0px) + var(--s3));padding-bottom:var(--s3);justify-content:space-between}
-.pl-bot{bottom:0;padding-top:var(--s3);padding-bottom:calc(env(safe-area-inset-bottom,0px) + var(--s4))}
+.pl-top,.pl-bot{position:relative;flex:none;display:flex;align-items:center;gap:var(--s4);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));transition:opacity .25s}
+.pl-top{order:1;padding-top:calc(env(safe-area-inset-top,0px) + var(--s3));padding-bottom:var(--s3);justify-content:space-between}
+.pl-bot{order:3;padding-top:var(--s3);padding-bottom:calc(env(safe-area-inset-bottom,0px) + var(--s4) + 4px)}
 .pl-info{display:flex;align-items:center;gap:var(--s3);min-width:0;flex-wrap:wrap}
 .pl-count{font-size:var(--size-small);font-weight:600}
 .pill{font-size:var(--size-tiny);font-weight:600;line-height:1.5;padding:0 var(--s2);border-radius:var(--r-pill);background:var(--stage-btn);color:var(--stage-2)}
@@ -461,7 +473,9 @@ input[type="range"]{width:100%;accent-color:var(--primary)}
 .player.warn .pl-bar i{background:var(--stage-warn)}
 .player.idle{cursor:none}
 .player:focus{outline:none}
-.player.idle .pl-top,.player.idle .pl-ctrls,.player.idle .pl-opts{opacity:0;pointer-events:none}
+/* fading controls still take a tap; once faded (.gone) taps go to the image, which brings them back */
+.player.idle .pl-top,.player.idle .pl-ctrls,.player.idle .pl-opts{opacity:0}
+.player.gone .pl-top,.player.gone .pl-ctrls,.player.gone .pl-opts{pointer-events:none}
 .player.idle .pl-clock{opacity:.5}
 .pl-break{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:var(--s3);text-align:center;padding:var(--s5)}
 .pl-break-t{font-family:var(--font-head);font-size:clamp(80px,18vw,160px);font-weight:700;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
@@ -486,12 +500,35 @@ input[type="range"]{width:100%;accent-color:var(--primary)}
 @media (hover:hover) and (pointer:fine){.pl-end .btn:hover{border-color:var(--stage-2)}}
 .pl-end .btn.primary{background:var(--stage-accent);border-color:transparent;color:var(--stage-on-accent)}
 @media (max-width:640px){
-  .pl-keys{display:none}
-  .pl-clock{font-size:var(--size-2);min-width:0}
-  .pl-bot{flex-wrap:wrap;justify-content:center;gap:var(--s3)}
-  .pl-frame{bottom:calc(env(safe-area-inset-bottom,0px) + 152px)}
+  .player .pl-keys,.player .pl-keys.touch-only{display:none}
+  .pl-clock{font-size:clamp(28px,9vw,var(--size-2));min-width:0}
+  .pl-bot{flex-wrap:wrap;justify-content:center;gap:var(--s2) var(--s3)}
   .pl-ctrls{margin:0}
+  .pl-opts{flex-wrap:wrap;justify-content:center;gap:var(--s1) var(--s2)}
   .pl-note{display:none}
+}
+@media (max-width:360px){
+  .pl-ctrls,.pl-bot{column-gap:var(--s2)}
+  .pl-opts{column-gap:var(--s1)}
+  .pl-top{gap:var(--s2)}
+}
+/* short screens (phones on their side): the image fills the screen and the bars float over it */
+@media (max-height:520px){
+  .player{display:block}
+  .pl-frame{position:absolute;margin:0;left:env(safe-area-inset-left,0px);right:env(safe-area-inset-right,0px);top:env(safe-area-inset-top,0px);bottom:calc(env(safe-area-inset-bottom,0px) + 4px)}
+  .pl-top,.pl-bot{position:absolute;left:0;right:0;z-index:3}
+  .pl-top{top:0;padding-top:calc(env(safe-area-inset-top,0px) + var(--s2));padding-bottom:var(--s5);background:linear-gradient(var(--stage-fade),transparent);pointer-events:none}
+  .pl-top>*{pointer-events:auto}
+  .pl-bot{bottom:0;padding-top:var(--s5);padding-bottom:calc(env(safe-area-inset-bottom,0px) + var(--s2) + 4px);background:linear-gradient(transparent,var(--stage-fade));flex-wrap:wrap;justify-content:center;gap:var(--s2) var(--s3);pointer-events:none}
+  .pl-bot>*{pointer-events:auto}
+  .player.idle .pl-top,.player.idle .pl-bot{background:none}
+  .player.gone .pl-top>*{pointer-events:none}
+  /* the bars cover the corners here, so the zoom buttons sit on the right edge, stacked */
+  .pl-zoombar{bottom:auto;top:50%;transform:translateY(-50%);flex-direction:column;right:max(var(--s2),env(safe-area-inset-right,0px))}
+  .pl-clock{font-size:var(--size-2);min-width:0}
+  .pl-ctrls{margin:0}
+  .pl-note,.player .pl-keys,.player .pl-keys.touch-only{display:none}
+  .pl-clock{font-size:var(--size-3)}
 }
 
 .vw-stage{position:absolute;inset:0;overflow:hidden;touch-action:none;cursor:grab}
@@ -566,6 +603,8 @@ body.locked .toast.show{transform:translate(-50%,0)}
 .tabs.fade-l{-webkit-mask-image:linear-gradient(to right,transparent,#000 36px);mask-image:linear-gradient(to right,transparent,#000 36px)}
 .tabs.fade-l.fade-r{-webkit-mask-image:linear-gradient(to right,transparent,#000 36px,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(to right,transparent,#000 36px,#000 calc(100% - 36px),transparent)}
 @media (max-width:420px){.tab{padding:0 10px}.status{padding:var(--s1) var(--s2);font-size:11px}}
+/* the narrowest phones: the status line shortens instead of widening the page (which zoomed the whole app out) */
+@media (max-width:360px){.status{min-width:0;max-width:100%}.status span{overflow:hidden;text-overflow:ellipsis}.brand span{white-space:nowrap}}
 
 /* ---------- consolidated section header + sub-mode switcher ---------- */
 .sec-bar{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:var(--s3) var(--s5);margin-bottom:var(--s5)}

@@ -28,7 +28,7 @@ function audit(page, root) {
   }, root);
 }
 
-for (const vp of [{ width: 390, height: 844 }, { width: 360, height: 740 }]) {
+for (const vp of [{ width: 390, height: 844 }, { width: 360, height: 740 }, { width: 320, height: 568 }]) {
   test(`phone layout at ${vp.width}px`, { skip: H.skip, timeout: 120000 }, async () => {
     const srv = await H.startServer(); const browser = await H.launch();
     try {

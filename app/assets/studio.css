@@ -117,3 +117,5 @@
 .st-recipe{margin:var(--s2) 0 0;display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:var(--size-tiny)}
 .st-recipe dt{color:var(--text-weak)}
 .st-recipe dd{margin:0;font-weight:600;color:var(--text-strong);text-align:right}
+/* the narrowest phones: the canvas buttons wrap instead of running off the left edge */
+@media (max-width:360px){.st-tools{left:var(--s3);flex-wrap:wrap;justify-content:flex-end}}

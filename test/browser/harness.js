@@ -84,4 +84,37 @@ function tinyPng(seed, w = 8, hgt = 8) {
   return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ihdr), chunk('IDAT', zlib.deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]);
 }
 
-module.exports = { tinyPng, playwright, startServer, launch, appReady, readLog, seedMeta, skip: playwright ? false : 'Playwright is not installed' };
+/*
+ * Multi-finger touch through the Chrome DevTools protocol (Playwright's touchscreen only taps).
+ * Chrome turns these into real touch and pointer events, so the page's own handlers run.
+ *   const t = await H.touch(page); await t.down({ a: [100, 200], b: [200, 200] }); await t.move({ a: [80, 200], b: [220, 200] }); await t.up('b'); ...
+ * These are simulated touches in desktop Chrome: they don't replace a check on a real phone.
+ */
+async function touch(page) {
+  const cdp = await page.context().newCDPSession(page);
+  const live = new Map(); let next = 0;
+  const pts = () => [...live.values()].map(p => ({ x: p.x, y: p.y, id: p.id, radiusX: 6, radiusY: 6, force: 1 }));
+  const send = (type, touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
+  return {
+    async down(map) { for (const [k, [x, y]] of Object.entries(map)) live.set(k, { x, y, id: next++ }); await send('touchStart', pts()); },
+    async move(map, steps = 6) {
+      const from = new Map([...live].map(([k, p]) => [k, { x: p.x, y: p.y }]));
+      for (let i = 1; i <= steps; i++) {
+        for (const [k, [x, y]] of Object.entries(map)) { const f = from.get(k), p = live.get(k); p.x = f.x + (x - f.x) * i / steps; p.y = f.y + (y - f.y) * i / steps; }
+        await send('touchMove', pts());
+      }
+    },
+    async up(...keys) { for (const k of keys.length ? keys : [...live.keys()]) live.delete(k); await send('touchEnd', pts()); },
+    async cancel() { live.clear(); await send('touchCancel', []); },
+    async tap(x, y) { live.set('t', { x, y, id: next++ }); await send('touchStart', pts()); live.delete('t'); await send('touchEnd', pts()); },
+    // two fingers around a centre, spreading from d0 to d1 apart (d1 > d0 zooms in)
+    async pinch(cx, cy, d0, d1, steps = 8) {
+      await this.down({ a: [cx - d0 / 2, cy], b: [cx + d0 / 2, cy] });
+      await this.move({ a: [cx - d1 / 2, cy], b: [cx + d1 / 2, cy] }, steps);
+      await this.up();
+    },
+    async swipe(x0, y0, x1, y1, steps = 6) { await this.down({ s: [x0, y0] }); await this.move({ s: [x1, y1] }, steps); await this.up(); }
+  };
+}
+
+module.exports = { touch, tinyPng, playwright, startServer, launch, appReady, readLog, seedMeta, skip: playwright ? false : 'Playwright is not installed' };

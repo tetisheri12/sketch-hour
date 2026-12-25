@@ -1016,7 +1016,7 @@ function runSession(base, plan, o) {
   if (P.sound) audio();
   const a0 = document.activeElement;
   plOpener = a0 && a0 !== document.body && !$('#player').contains(a0) ? a0 : null; plKb = false;
-  const pl = $('#player'); pl.hidden = false; pl.classList.remove('idle', 'paused', 'warn');
+  const pl = $('#player'); pl.hidden = false; pl.classList.remove('idle', 'gone', 'paused', 'warn');
   document.body.classList.add('locked');
   $('#plEnd').hidden = true;
   showEntry(); syncPlayerButtons(); keepAwake(true); startLoop(); poke();
@@ -1045,80 +1045,134 @@ function showEntry() {
   }
   applyPlayerLooks(); drawPlayerClock();
 }
+/* Zoom and touch on the session image.
+   One handler owns every pointer on the image, so taps, double taps, swipes, pans and pinches can't fight
+   each other (they used to be two listeners plus dblclick). The fitted image is zoom 1; zoom stays between
+   1 and PL_ZMAX, and panning stops at the image's edges, so no blank area can be dragged into view.
+   While zoomed, the zoom buttons (− · Reset · +) stay on screen whatever the other controls are doing. */
 const PLZ = { z: 1, x: 0, y: 0 };
+const PL_ZMAX = 5, PL_TAP_MS = 300, PL_TAP_PX = 10, PL_DTAP_PX = 40;
+// The size the image is drawn at when fitted (object-fit: contain), in CSS pixels.
+function plFitted() {
+  const fr = $('#plFrame'), img = $('#plImg'), vid = $('#plVid'), m = !img.hidden ? img : vid;
+  const W = fr.clientWidth, H = fr.clientHeight;
+  const nw = m.naturalWidth || m.videoWidth, nh = m.naturalHeight || m.videoHeight;
+  if (!nw || !nh) return { W, H, w: W, h: H };
+  const k = Math.min(W / nw, H / nh);
+  return { W, H, w: nw * k, h: nh * k };
+}
 function plApplyZoom() {
-  const pan = $('#plPan'), btn = $('#plZoomReset');
-  if (!pan) return;
-  if (PLZ.z <= 1.01) { PLZ.z = 1; PLZ.x = 0; PLZ.y = 0; }
-  pan.style.transform = PLZ.z > 1 ? `translate(${PLZ.x.toFixed(1)}px, ${PLZ.y.toFixed(1)}px) scale(${PLZ.z.toFixed(3)})` : '';
-  if (btn) {
-    btn.hidden = PLZ.z <= 1.01;
-    if (!btn.hidden) btn.textContent = `${PLZ.z.toFixed(1)}× · Reset`;
+  const pan = $('#plPan'); if (!pan) return;
+  if (!(PLZ.z > 1.01)) { PLZ.z = 1; PLZ.x = 0; PLZ.y = 0; }
+  else {
+    // keep the picture covering the frame where it can; centred on an axis where it is smaller than the frame
+    const f = plFitted(), mx = Math.max(0, (f.w * PLZ.z - f.W) / 2), my = Math.max(0, (f.h * PLZ.z - f.H) / 2);
+    PLZ.x = Math.max(-mx, Math.min(mx, PLZ.x)); PLZ.y = Math.max(-my, Math.min(my, PLZ.y));
   }
+  pan.style.transform = PLZ.z > 1 ? `translate(${PLZ.x.toFixed(1)}px, ${PLZ.y.toFixed(1)}px) scale(${PLZ.z.toFixed(3)})` : '';
+  const zoomed = PLZ.z > 1;
+  $('#player').classList.toggle('zoomed', zoomed);
+  $('#plZoomBar').hidden = !zoomed;
+  $('#plZoomReset').textContent = `${PLZ.z.toFixed(1)}× · Reset`;
+  $('#plZoomOut').disabled = !zoomed; $('#plZoomIn').disabled = PLZ.z >= PL_ZMAX - 0.01;
 }
 function plResetZoom() { PLZ.z = 1; PLZ.x = 0; PLZ.y = 0; plApplyZoom(); }
+// Zoom by f about a point given relative to the frame's centre (the centre itself when left out).
+function plZoomBy(f, cx = 0, cy = 0) {
+  const nz = Math.max(1, Math.min(PL_ZMAX, PLZ.z * f));
+  const k = nz / PLZ.z;
+  PLZ.x = cx - (cx - PLZ.x) * k; PLZ.y = cy - (cy - PLZ.y) * k; PLZ.z = nz;
+  plApplyZoom();
+}
 function plBindZoom() {
-  const fr = $('#plFrame'); if (!fr) return;
-  const ptrs = new Map();
-  let pinch = null, drag = null, lastTap = 0;
+  const fr = $('#plFrame'), pl = $('#player'); if (!fr) return;
+  const ptrs = new Map();       // pointers down on the image right now
+  let g = null;                 // the current touch sequence, from first finger down to last finger up
+  let lastTap = null, hideT = 0, lastType = 'mouse';
+  const centre = (x, y) => { const r = fr.getBoundingClientRect(); return [x - (r.left + r.width / 2), y - (r.top + r.height / 2)]; };
+  const live = () => P.active && $('#plEnd').hidden;
+  const pinchOf = () => { const [a, b] = [...ptrs.values()]; return { d: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)), mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 }; };
+
   $('#plZoomReset').addEventListener('click', () => { plResetZoom(); poke(); });
+  $('#plZoomIn').addEventListener('click', () => { plZoomBy(1.5); poke(); });
+  $('#plZoomOut').addEventListener('click', () => { plZoomBy(1 / 1.5); poke(); });
+  $('#plZoomInOpt').addEventListener('click', () => { plZoomBy(1.5); poke(); });
+
   fr.addEventListener('wheel', e => {
-    if (!P.active || !$('#plEnd').hidden) return;
+    if (!live()) return;
     e.preventDefault(); poke();
-    const f = Math.exp(-e.deltaY * 0.002);
-    const nz = Math.max(1, Math.min(5, PLZ.z * f));
-    if (nz <= 1.02) { plResetZoom(); return; }
-    const r = fr.getBoundingClientRect();
-    const cx = e.clientX - (r.left + r.width / 2), cy = e.clientY - (r.top + r.height / 2);
-    const k = nz / PLZ.z;
-    PLZ.x = cx - (cx - PLZ.x) * k;
-    PLZ.y = cy - (cy - PLZ.y) * k;
-    PLZ.z = nz;
-    plApplyZoom();
+    plZoomBy(Math.exp(-e.deltaY * 0.002), ...centre(e.clientX, e.clientY));
   }, { passive: false });
-  fr.addEventListener('dblclick', () => { if (!P.active) return; poke(); if (PLZ.z > 1.05) plResetZoom(); else { PLZ.z = 2; PLZ.x = 0; PLZ.y = 0; plApplyZoom(); } });
-  fr.addEventListener('pointerdown', e => {
-    if (!P.active || !$('#plEnd').hidden) return;
+  // A mouse double click zooms; touch double taps are recognised below (browsers differ on dblclick for touch).
+  fr.addEventListener('dblclick', e => {
+    if (!live() || lastType !== 'mouse' || e.target.closest('button')) return;
     poke();
+    if (PLZ.z > 1.05) plResetZoom(); else plZoomBy(2.5 / PLZ.z, ...centre(e.clientX, e.clientY));
+  });
+
+  fr.addEventListener('pointerdown', e => {
+    lastType = e.pointerType;
+    if (!live() || e.target.closest('button')) return;
+    const wasIdle = pl.classList.contains('idle');
+    poke();
+    if (e.pointerType === 'mouse') { if (e.button !== 0) return; }
+    // A first finger means every earlier one has lifted, even if the browser never said so.
+    if (e.isPrimary || !g) { ptrs.clear(); g = { multi: false, moved: false, wasIdle, t: performance.now(), x0: e.clientX, y0: e.clientY, z0: PLZ.z, pinch: null, last: null }; }
+    if (ptrs.size >= 2) return;                       // a third finger is ignored
     try { fr.setPointerCapture(e.pointerId); } catch {}
     ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (ptrs.size === 2) {
-      const [a, b] = [...ptrs.values()];
-      pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 };
-      drag = null;
-    } else if (PLZ.z > 1.02) {
-      drag = { x: e.clientX, y: e.clientY };
-    } else if (e.pointerType !== 'mouse') {
-      const now = Date.now();
-      if (now - lastTap < 300) { PLZ.z = 2; PLZ.x = 0; PLZ.y = 0; plApplyZoom(); lastTap = 0; }
-      else lastTap = now;
-    }
+    if (ptrs.size === 2) { g.multi = true; g.pinch = pinchOf(); clearTimeout(hideT); }
+    else g.last = { x: e.clientX, y: e.clientY };
   });
   fr.addEventListener('pointermove', e => {
-    if (!ptrs.has(e.pointerId)) return;
-    const p = { x: e.clientX, y: e.clientY };
-    ptrs.set(e.pointerId, p);
-    if (pinch && ptrs.size === 2) {
-      const [a, b] = [...ptrs.values()];
-      const d = Math.hypot(a.x - b.x, a.y - b.y), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
-      const nz = Math.max(1, Math.min(5, PLZ.z * (d / Math.max(1, pinch.d))));
-      const r = fr.getBoundingClientRect();
-      const cx = mx - (r.left + r.width / 2), cy = my - (r.top + r.height / 2);
-      const k = nz / PLZ.z;
-      PLZ.x = cx - (cx - PLZ.x) * k + (mx - pinch.mx);
-      PLZ.y = cy - (cy - PLZ.y) * k + (my - pinch.my);
-      PLZ.z = nz;
-      pinch = { d, mx, my };
-      plApplyZoom();
-    } else if (drag && PLZ.z > 1.02) {
-      PLZ.x += p.x - drag.x; PLZ.y += p.y - drag.y;
-      drag = p;
-      plApplyZoom();
+    const pt = ptrs.get(e.pointerId); if (!pt || !g) return;
+    pt.x = e.clientX; pt.y = e.clientY;
+    if (Math.hypot(e.clientX - g.x0, e.clientY - g.y0) > PL_TAP_PX) g.moved = true;
+    if (ptrs.size === 2 && g.pinch) {
+      const n = pinchOf(), [cx, cy] = centre(n.mx, n.my);
+      PLZ.x += n.mx - g.pinch.mx; PLZ.y += n.my - g.pinch.my;   // fingers moving together pan
+      plZoomBy(n.d / g.pinch.d, cx, cy);                         // fingers spreading or closing zoom
+      g.pinch = n;
+    } else if (ptrs.size === 1 && PLZ.z > 1 && g.last) {
+      PLZ.x += e.clientX - g.last.x; PLZ.y += e.clientY - g.last.y; plApplyZoom();
+      g.last = { x: e.clientX, y: e.clientY };
     }
   });
-  const end = e => { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = null; if (ptrs.size === 0) drag = null; };
-  fr.addEventListener('pointerup', end);
-  fr.addEventListener('pointercancel', end);
+  const lift = (e, cancelled) => {
+    if (!ptrs.has(e.pointerId)) return;
+    ptrs.delete(e.pointerId);
+    if (!g) return;
+    if (ptrs.size === 1) {                           // two fingers to one: carry on as a pan from where it is
+      const [o] = [...ptrs.values()]; g.pinch = null; g.last = { x: o.x, y: o.y }; return;
+    }
+    if (ptrs.size) return;
+    const s = g; g = null;
+    if (cancelled || s.multi || !live()) { lastTap = null; return; }
+    const dt = performance.now() - s.t, dx = e.clientX - s.x0, dy = e.clientY - s.y0;
+    // Swipe to skip: only at fitted size, one finger the whole time, quick and clearly sideways.
+    if (s.z0 <= 1 && PLZ.z <= 1 && e.pointerType !== 'mouse' && Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5 && dt < 800) {
+      lastTap = null; advance(dx < 0 ? 1 : -1); poke(); return;
+    }
+    if (s.moved || dt > 500) { lastTap = null; return; }
+    if (e.pointerType === 'mouse') return;              // a click only shows the controls (done on pointerdown)
+    // A tap. Two taps close together in time and place: zoom in there, or back to fit.
+    const now = performance.now();
+    if (lastTap && now - lastTap.t < PL_TAP_MS && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < PL_DTAP_PX) {
+      lastTap = null; clearTimeout(hideT);
+      if (PLZ.z > 1.05) plResetZoom(); else plZoomBy(2.5, ...centre(e.clientX, e.clientY));
+      poke(); return;
+    }
+    lastTap = { t: now, x: e.clientX, y: e.clientY };
+    // One tap shows the controls at once (pointerdown already did) or, if they were up, hides them
+    // a moment later, unless a second tap turns it into a double tap.
+    if (!s.wasIdle && P.running) { clearTimeout(hideT); hideT = setTimeout(() => { if (P.running && $('#plEnd').hidden) plIdleNow(); }, PL_TAP_MS); }
+  };
+  fr.addEventListener('pointerup', e => lift(e, false));
+  fr.addEventListener('pointercancel', e => lift(e, true));
+  fr.addEventListener('lostpointercapture', e => lift(e, true));
+  // Taps that land on the player outside the image (where hidden controls sit) bring the controls back.
+  pl.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' && !e.target.closest('#plFrame')) poke(); }, true);
+  if ('ResizeObserver' in window) new ResizeObserver(() => { if (P.active) { placePlGrid(); plApplyZoom(); } }).observe(fr);
 }
 function setStageMedia(ref) {
   plResetZoom();
@@ -1272,7 +1326,7 @@ function finishSession(completed) {
           }
         }, 'Compare') : null));
   }));
-  $('#plEnd').hidden = false; $('#player').classList.remove('idle', 'warn');
+  $('#plEnd').hidden = false; $('#player').classList.remove('idle', 'gone', 'warn');
   keepAwake(T.running);
   $('#plAgain').focus();
 }
@@ -1293,14 +1347,21 @@ function closePlayer() {
    player itself, where the shortcuts keep working and the next Tab brings the controls back. */
 let idleT = 0, plKb = false, plOpener = null;
 function poke() {
-  const p = $('#player'); p.classList.remove('idle'); clearTimeout(idleT);
+  const p = $('#player'); p.classList.remove('idle', 'gone'); clearTimeout(idleT); clearTimeout(goneT);
   idleT = setTimeout(() => {
     if (!(P.active && P.running && $('#plEnd').hidden)) return;
     const a = document.activeElement;
     if (plKb && a && a !== p && p.contains(a)) return;
-    p.classList.add('idle');
-    if (a && a !== p && a.closest('.pl-top, .pl-ctrls, .pl-opts')) p.focus({ preventScroll: true });
+    plIdleNow();
   }, 2600);
+}
+// Fade the controls. They keep taking taps while they fade, and stop once they can't be seen (.gone).
+let goneT = 0;
+function plIdleNow() {
+  const p = $('#player'), a = document.activeElement;
+  p.classList.add('idle'); clearTimeout(goneT);
+  goneT = setTimeout(() => { if (p.classList.contains('idle')) p.classList.add('gone'); }, 260);
+  if (a && a !== p && a.closest('.pl-top, .pl-ctrls, .pl-opts')) p.focus({ preventScroll: true });
 }
 function plTrapTab(e) {
   const p = $('#player');
@@ -1487,6 +1548,10 @@ function layoutViewer() {
 function placePan() {
   const st = $('#vwStage'), W = st.clientWidth, H = st.clientHeight;
   const w = V.fw * V.z, hh = V.fh * V.z, p = $('#vwPan');
+  // The picture can be dragged until an edge meets the screen's edge, never past it: no empty screen,
+  // and a small picture stays fully in view.
+  const mx = Math.abs(W - w) / 2, my = Math.abs(H - hh) / 2;
+  V.x = Math.max(-mx, Math.min(mx, V.x)); V.y = Math.max(-my, Math.min(my, V.y));
   p.style.width = w + 'px'; p.style.height = hh + 'px';
   p.style.left = (W / 2 + V.x - w / 2) + 'px'; p.style.top = (H / 2 + V.y - hh / 2) + 'px';
   $('#vwZoom').textContent = Math.abs(V.z - 1) < 0.01 ? 'Fit' : Math.round(V.z * 100) + '%';
@@ -3086,7 +3151,9 @@ function stBindStudio() {
   if ('ResizeObserver' in window) new ResizeObserver(() => stDraw()).observe(stage);
   stage.addEventListener('pointerdown', e => {
     if (!ST.ref || !ST.L || e.target.closest('button, label, a, input, .st-values, .st-tools')) return;
-    stage.setPointerCapture(e.pointerId);
+    if (e.isPrimary) { ptrs.clear(); pinch = null; }   // a pointer the browser never ended can't block a new gesture
+    if (ptrs.size >= 2) return;
+    try { stage.setPointerCapture(e.pointerId); } catch {}
     const p = stLocal(e);
     ptrs.set(e.pointerId, p);
     const touch = e.pointerType !== 'mouse';
@@ -3199,6 +3266,7 @@ function stBindStudio() {
   };
   stage.addEventListener('pointerup', up);
   stage.addEventListener('pointercancel', up);
+  stage.addEventListener('lostpointercapture', e => { if (ptrs.has(e.pointerId)) up(e); });
   stage.addEventListener('wheel', e => {
     if (!ST.ref || e.target.closest('.st-values, .st-tools')) return;
     const p = stLocal(e), f = Math.exp(-e.deltaY * 0.0015);
@@ -3842,24 +3910,6 @@ function bind() {
   const pl = $('#player');
   pl.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { plKb = false; poke(); } });
   pl.addEventListener('focusin', e => { if (e.target !== pl && e.target.matches(':focus-visible')) { plKb = true; poke(); } });
-  // touch: swipe left/right to skip poses (not while zoomed in), tap to show or hide the controls
-  let sw = null, multi = false;
-  $('#plFrame').addEventListener('pointerdown', e => {
-    if (e.pointerType === 'mouse') return;
-    if (e.isPrimary) { sw = { x: e.clientX, y: e.clientY, t: performance.now() }; multi = false; } else multi = true;
-  });
-  $('#plFrame').addEventListener('pointercancel', () => { sw = null; });
-  $('#plFrame').addEventListener('pointerup', e => {
-    if (e.pointerType === 'mouse' || !e.isPrimary) return;
-    const s = sw; sw = null;
-    if (multi || PLZ.z > 1.02) return;
-    if (s && P.active && $('#plEnd').hidden) {
-      const dx = e.clientX - s.x, dy = e.clientY - s.y;
-      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5 && performance.now() - s.t < 800) { advance(dx < 0 ? 1 : -1); poke(); return; }
-      if (Math.hypot(dx, dy) > 12) return;
-    }
-    if (pl.classList.contains('idle')) poke(); else if (P.running) pl.classList.add('idle');
-  });
   $('#plPause').addEventListener('click', () => setPaused(P.running));
   $('#plNext').addEventListener('click', () => advance(1));
   $('#plPrev').addEventListener('click', () => advance(-1));
@@ -3881,14 +3931,22 @@ function bind() {
   $('#plVid').addEventListener('loadedmetadata', placePlGrid);
 
   // viewer
-  const st = $('#vwStage'), ptrs = new Map(); let pinch = null;
+  /* Same rules as the session image: a first finger clears any pointer the browser never ended (a stuck
+     pointer used to block pinch and pan), a third finger is ignored, and touch double taps are recognised
+     here rather than relying on dblclick, which browsers fire differently for touch. */
+  const st = $('#vwStage'), ptrs = new Map(); let pinch = null, vTap = null, vSeq = null, vLastType = 'mouse';
   st.addEventListener('pointerdown', e => {
+    vLastType = e.pointerType;
     if (e.target.closest('button')) return;
-    st.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (ptrs.size === 2) { const [a, b] = Array.from(ptrs.values()); pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) }; }
+    if (e.isPrimary) { ptrs.clear(); pinch = null; vSeq = { x: e.clientX, y: e.clientY, t: performance.now(), multi: false, moved: false }; }
+    if (ptrs.size >= 2) return;
+    try { st.setPointerCapture(e.pointerId); } catch {}
+    ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (ptrs.size === 2) { const [a, b] = Array.from(ptrs.values()); pinch = { d: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)) }; if (vSeq) vSeq.multi = true; }
   });
   st.addEventListener('pointermove', e => {
     const p = ptrs.get(e.pointerId); if (!p) return;
+    if (vSeq && Math.hypot(e.clientX - vSeq.x, e.clientY - vSeq.y) > 10) vSeq.moved = true;
     if (ptrs.size === 1) { V.x += e.clientX - p.x; V.y += e.clientY - p.y; placePan(); }
     p.x = e.clientX; p.y = e.clientY;
     if (ptrs.size === 2 && pinch) {
@@ -3896,10 +3954,23 @@ function bind() {
       zoomAt(d / pinch.d, (a.x + b.x) / 2 - rc.left, (a.y + b.y) / 2 - rc.top); pinch.d = d;
     }
   });
-  const up = e => { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = null; };
-  st.addEventListener('pointerup', up); st.addEventListener('pointercancel', up);
+  const up = (e, cancelled) => {
+    if (!ptrs.delete(e.pointerId)) return;
+    if (ptrs.size < 2) pinch = null;
+    if (ptrs.size || !vSeq) return;
+    const q = vSeq; vSeq = null;
+    if (cancelled || q.multi || q.moved || e.pointerType === 'mouse' || performance.now() - q.t > 500) { vTap = null; return; }
+    const now = performance.now();
+    if (vTap && now - vTap.t < 300 && Math.hypot(e.clientX - vTap.x, e.clientY - vTap.y) < 40) {
+      vTap = null; const rc = st.getBoundingClientRect();
+      if (V.z > 1.01) fitView(); else zoomAt(2.5, e.clientX - rc.left, e.clientY - rc.top);
+    } else vTap = { t: now, x: e.clientX, y: e.clientY };
+  };
+  st.addEventListener('pointerup', e => up(e, false));
+  st.addEventListener('pointercancel', e => up(e, true));
+  st.addEventListener('lostpointercapture', e => up(e, true));
   st.addEventListener('wheel', e => { e.preventDefault(); const rc = st.getBoundingClientRect(); zoomAt(Math.exp(-e.deltaY * 0.0015), e.clientX - rc.left, e.clientY - rc.top); }, { passive: false });
-  st.addEventListener('dblclick', e => { if (e.target.closest('button')) return; if (V.z > 1.01) fitView(); else { const rc = st.getBoundingClientRect(); zoomAt(2.5, e.clientX - rc.left, e.clientY - rc.top); } });
+  st.addEventListener('dblclick', e => { if (e.target.closest('button') || vLastType !== 'mouse') return; if (V.z > 1.01) fitView(); else { const rc = st.getBoundingClientRect(); zoomAt(2.5, e.clientX - rc.left, e.clientY - rc.top); } });
   $('#vwClose').addEventListener('click', closeViewer);
   $('#vwPrevRef').addEventListener('click', () => viewerStep(-1));
   $('#vwNextRef').addEventListener('click', () => viewerStep(1));
@@ -3953,6 +4024,9 @@ function bind() {
       else if (k === 't') $('#plGridBtn').click();
       else if (k === 's') $('#plSound').click();
       else if (k === 'h') hidePlaying();
+      else if (e.key === '+' || e.key === '=') plZoomBy(1.5);
+      else if (e.key === '-') plZoomBy(1 / 1.5);
+      else if (e.key === '0') plResetZoom();
       else if (e.key === 'Escape' && !document.fullscreenElement) { e.preventDefault(); finishSession(false); }
       poke();
       return;

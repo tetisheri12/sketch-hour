@@ -683,6 +683,12 @@
       <video id="plVid" muted loop playsinline hidden></video>
       <div class="g3" id="plGrid" hidden><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
     </div>
+    <!-- while zoomed these stay up, whatever the other controls do -->
+    <div class="pl-zoombar" id="plZoomBar" role="group" aria-label="Zoom" hidden>
+      <button type="button" class="ib" id="plZoomIn" aria-label="Zoom in (+)"><svg class="i"><use href="#i-zin"/></svg></button>
+      <button type="button" class="pill on pl-zoom-btn" id="plZoomReset" aria-label="Reset zoom (0)">1.0× · Reset</button>
+      <button type="button" class="ib" id="plZoomOut" aria-label="Zoom out (−)"><svg class="i"><use href="#i-zout"/></svg></button>
+    </div>
   </div>
   <div class="pl-break" id="plBreak" hidden>
     <div class="lbl">Break</div>
@@ -695,7 +701,6 @@
       <span class="pl-count" id="plCount">Pose 1 of 10</span>
       <span class="pill" id="plDur">1m</span>
       <span class="pill on" id="plPaused" hidden>Paused</span>
-      <button type="button" class="pill on pl-zoom-btn" id="plZoomReset" hidden>1.0× · Reset</button>
       <span class="pl-note" id="plNote"></span>
     </div>
     <button type="button" class="ib txt" id="plEndBtn"><svg class="i"><use href="#i-stop"/></svg>End</button>
@@ -713,8 +718,9 @@
       <button type="button" class="ib" id="plGridBtn" aria-label="Thirds grid (T)" aria-pressed="false"><svg class="i"><use href="#i-grid"/></svg></button>
       <button type="button" class="ib" id="plHide" aria-label="Hide this photo from its board (H)" title="Hide this photo from its board (H)" hidden><svg class="i"><use href="#i-hide"/></svg></button>
       <button type="button" class="ib" id="plSound" aria-label="Sound cues (S)" aria-pressed="true"><svg class="i"><use href="#i-sound"/></svg></button>
+      <button type="button" class="ib" id="plZoomInOpt" aria-label="Zoom in (+)"><svg class="i"><use href="#i-zin"/></svg></button>
       <button type="button" class="ib" id="plFs" aria-label="Fullscreen"><svg class="i"><use href="#i-expand"/></svg></button>
-      <div class="pl-keys kb-only">Space pause · ←/→ skip<br>G gray · F mirror · T grid · H hide</div><div class="pl-keys touch-only">Swipe to skip · pinch to zoom<br>Tap to show or hide controls</div>
+      <div class="pl-keys kb-only">Space pause · ←/→ skip · +/− zoom<br>G gray · F mirror · T grid · H hide</div><div class="pl-keys touch-only">Swipe to skip · pinch or double-tap to zoom<br>Tap to show or hide controls</div>
     </div>
   </div>
   <div class="pl-bar"><i id="plBar"></i></div>
